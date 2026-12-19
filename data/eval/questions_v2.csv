@@ -1,0 +1,61 @@
+﻿id,type,class,question,gold_answer,must_have,gold_file
+c01,concept,独有,H3C S5560 上一个端口作为单向源端口，最多可以加入几个镜像组？,四个；作为双向源端口最多两个。,四个|4 个|4个,H3C-S5560-12-镜像配置.html
+c02,concept,独有,H3C S5560 配置反射端口后，端口的双工模式和速率还能改吗？,不能，双工、速率、MDI 属性只能取缺省值。,不能改|无法修改|只能取缺省|不能再修改,H3C-S5560-12-镜像配置.html
+c03,concept,版本,思科交换机上 VTP 共有几种模式？,4 种：server、client、transparent、off。,4|四,02_VLAN配置指南.pdf
+c04,concept,独有,H3C 远程镜像 VLAN 配好之后还能用作其他业务用途吗？,不能，该 VLAN 不能再作其他用途。,不能再作|不能复用|不可用于|不能用于其他|再作其他用途|用作其他用途,H3C-S5560-12-镜像配置.html
+c05,concept,独有,H3C S5560 上一个端口作为双向源端口，最多可以加入几个镜像组？,两个。,两个|2 个|2个,H3C-S5560-12-镜像配置.html
+c06,concept,独有,华为设备上 VAP 模板的业务 VLAN 缺省是哪个 VLAN？,VLAN 1。,VLAN 1|VLAN1,"S5700, S6700 V200R024C10 配置指南-WLAN-AC（随板AC）.pdf"
+c07,concept,独有,华为设备向 DNS 服务器发送查询请求的重传超时时间缺省是多少？,3 秒。,3 秒|3秒,"NetEngine AR600, AR6100, AR6200, AR6300 V300R023 配置指南-IP业务（命令行）.pdf"
+c08,concept,独有,H3C 设备上 AAA 服务器恢复激活状态前需要等待多久？,5 分钟。,5 分钟|5分钟,H3C-S5560-01-AAA配置.html
+c09,concept,独有,H3C IPv6 PIM 发送加入/剪枝报文的缺省时间间隔是多少？,60 秒。,60 秒|60秒,H3C-S5560-15-IPv6 PIM配置.html
+c10,concept,独有,华为设备 HTTPS 重定向黑名单中地址的缺省老化时间是多少？,259200 秒（72 小时）。,259200|72 小时|72小时,"S5700, S6700 V200R024C10 配置指南-用户接入与认证.pdf"
+c11,concept,独有,H3C MACsec 接口上重播保护窗口的缺省大小是多少？,0 个数据帧，表示不允许接收乱序或重复帧。,0 个数据帧|0个数据帧|零个数据帧,H3C-S5560-26-MACSec配置.html
+c12,concept,独有,H3C sFlow 从原始报文头部开始允许拷贝的最大字节数缺省是多少？,128 字节。,128,H3C-S5560-13-sFlow配置.html
+c13,concept,通用,OSPF 在 P2P/Broadcast 接口上的 Hello 间隔缺省是多少？,10 秒；NBMA/P2MP 为 30 秒。,10 秒|10秒,H3C-路由-04-OSPF配置.txt;03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf
+c14,concept,通用,STP 端口从阻塞到转发要经过哪些状态？,Blocking、Listening、Learning、Forwarding。,Blocking;Learning;Forwarding,01_Layer2配置指南_VLAN-Trunk-STP.pdf;H3C-S5560-07-生成树配置.html
+c15,concept,通用,DHCP Snooping 的信任端口和非信任端口有什么区别？,信任端口允许 DHCP 服务器报文，非信任端口丢弃服务器响应。,信任;丢弃,05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf;H3C-IP业务-03-DHCP配置.txt
+m01,command,独有,H3C 配置镜像源端口的命令是什么？,mirroring-group group-id mirroring-port interface-list { both | inbound | outbound },mirroring-port,H3C-S5560-12-镜像配置.html
+m02,command,独有,H3C 配置镜像目的端口的命令是什么？,mirroring-group group-id monitor-port,monitor-port,H3C-S5560-12-镜像配置.html
+m03,command,独有,H3C 配置反射端口的命令是什么？,mirroring-group group-id reflector-port interface-type interface-number,reflector-port,H3C-S5560-12-镜像配置.html
+m04,command,独有,H3C 创建本地镜像组的命令是什么？,mirroring-group group-id local,local,H3C-S5560-12-镜像配置.html
+m05,command,独有,思科清除已有 SPAN 会话配置的命令是什么？,no monitor session 编号,no monitor session,07b_端口镜像SPAN配置.pdf
+m06,command,独有,H3C 开启端口安全的命令是什么？,port-security enable,port-security enable,H3C-S5560-07-端口安全配置.html;H3C-安全-07-端口安全配置.txt
+m07,command,独有,H3C 限制接口最大 MAC 地址数的命令是什么？,port-security max-mac-count 数量,max-mac-count,H3C-安全-07-端口安全配置.txt;H3C-S5560-07-端口安全配置.html
+m08,command,独有,华为配置 VRRP 虚拟 IP 的命令是什么？,vrrp vrid 组号 virtual-ip 虚拟地址,virtual-ip,"S5700, S6700 V200R024C10 配置指南-以太网交换.pdf"
+m09,command,通用,思科把接口配置成 Trunk 的命令是什么？,switchport mode trunk,switchport mode trunk,02_VLAN配置指南.pdf
+m10,command,通用,思科静态路由的命令格式是什么？,ip route 目的网络 掩码 下一跳,ip route,03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf
+m11,command,通用,思科配置 NAT 重载的命令是什么？,ip nat inside source list 编号 interface 出接口 overload,overload,05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf
+m12,command,通用,华为把接口设为 Trunk 的命令是什么？,port link-type trunk 与 port trunk allow-pass vlan,link-type trunk,"S5700, S6700 V200R024C10 配置指南-以太网交换.pdf"
+m13,command,通用,思科查看 OSPF 邻居的命令是什么？,show ip ospf neighbor,ospf neighbor,03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf
+m14,command,通用,H3C 查看生成树状态的命令是什么？,display stp,display stp,H3C-S5560-07-生成树配置.html;H3C-交换-09-生成树配置.txt
+m15,command,通用,思科配置端口安全最大 MAC 数的命令是什么？,switchport port-security maximum 数量,port-security maximum,04_安全配置指南_ACL-端口安全-802.1X_1164页.pdf
+g01,config,独有,H3C 配置本地镜像组（源端口+目的端口）的完整步骤是什么？,system-view → mirroring-group 1 local → mirroring-group 1 mirroring-port … both → mirroring-group 1 monitor-port …,local;mirroring-port;monitor-port,H3C-S5560-12-镜像配置.html
+g02,config,独有,H3C 配置远程镜像时对源设备和目的设备的镜像 VLAN 有什么要求？,必须使用相同的远程镜像 VLAN，且该 VLAN 不再作他用。,相同的远程镜像 VLAN|同一个远程镜像 VLAN|同一 VLAN,H3C-S5560-12-镜像配置.html
+g03,config,独有,H3C 配置端口安全的步骤是什么？,port-security enable → port-security max-mac-count 数量 → 可选 port-mode,port-security;max-mac-count,H3C-S5560-07-端口安全配置.html;H3C-安全-07-端口安全配置.txt
+g04,config,独有,思科配置 SPAN 把端口流量镜像到监控口的步骤是什么？,monitor session 1 source interface … both → monitor session 1 destination interface …,monitor session;destination,07b_端口镜像SPAN配置.pdf
+g05,config,版本,思科如何把 VTP 模式关闭（off）？,vtp mode off（off 模式本地生效、不参与 VTP 通告）,off,02_VLAN配置指南.pdf
+g06,config,独有,华为如何修改 VAP 模板的业务 VLAN？,vap-profile 视图下 service-vlan vlan-id 指定,service-vlan,"S5700, S6700 V200R024C10 配置指南-WLAN-AC（随板AC）.pdf"
+g07,config,独有,H3C 配置 sFlow 采样时缺省拷贝多少字节？,128 字节（可用 header 参数调整）,128,H3C-S5560-13-sFlow配置.html
+g08,config,独有,H3C 配置 MACsec 时重播保护窗口缺省值是多少？,0 个数据帧,0 个数据帧|0个数据帧|零个数据帧,H3C-S5560-26-MACSec配置.html
+g09,config,通用,思科交换机上创建 VLAN 并把接口划入的步骤是什么？,vlan 10 → name → interface → switchport mode access → switchport access vlan 10,vlan;access vlan,02_VLAN配置指南.pdf
+g10,config,通用,思科配置 OSPF 单区域的步骤是什么？,router ospf 进程号 → network 网段 反掩码 area 0,router ospf;area 0,03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf
+g11,config,通用,如何配置 NAT 让内网访问互联网？,ACL 匹配内网 → ip nat inside source list … interface … overload → 内外接口 ip nat inside/outside,overload,05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf;H3C-IP业务-19-NAT配置.txt
+g12,config,通用,交换机上配置 DHCP 服务器的步骤是什么？,ip dhcp pool 名称 → network → default-router → dns-server,dhcp pool,05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf
+g13,config,通用,思科配置 SSH 远程登录的步骤是什么？,hostname → domain-name → crypto key generate rsa → username → line vty 下 transport input ssh,crypto key;transport input ssh,04_安全配置指南_ACL-端口安全-802.1X_1164页.pdf
+g14,config,通用,两台交换机之间配置 Trunk 的步骤是什么？,switchport trunk encapsulation dot1q → switchport mode trunk → allowed vlan,dot1q;mode trunk,01_Layer2配置指南_VLAN-Trunk-STP.pdf;02_VLAN配置指南.pdf
+g15,config,通用,如何配置 DHCP Snooping 防止私接 DHCP 服务器？,开启 dhcp snooping → 上联口 trust → VLAN 上启用,snooping;trust,05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf;H3C-IP业务-03-DHCP配置.txt
+x01,cross,独有,思科与 H3C 的端口镜像命令有什么区别？,思科 monitor session 源/目的；H3C mirroring-group local 加 mirroring-port/monitor-port,monitor session;mirroring-group,07b_端口镜像SPAN配置.pdf;H3C-S5560-12-镜像配置.html
+x02,cross,独有,思科与 H3C 的端口安全命令有什么区别？,思科 switchport port-security；H3C port-security enable + max-mac-count,port-security;max-mac-count,04_安全配置指南_ACL-端口安全-802.1X_1164页.pdf;H3C-S5560-07-端口安全配置.html
+x03,cross,独有,H3C 与华为在镜像命令上的差异是什么？,H3C 用 mirroring-group 本地/远程组；华为用 observe-port + port-mirroring,mirroring-group;observe-port,"H3C-S5560-12-镜像配置.html;S5700, S6700 V200R024C10 配置指南-设备管理.pdf"
+x04,cross,通用,思科与华为配置 Trunk 的命令有什么区别？,思科 switchport mode trunk；华为 port link-type trunk 并 allow-pass vlan,switchport mode trunk;link-type trunk,"02_VLAN配置指南.pdf;S5700, S6700 V200R024C10 配置指南-以太网交换.pdf"
+x05,cross,通用,思科与 H3C 创建 VLAN 的命令有什么区别？,思科全局 vlan 10；H3C 系统视图 vlan 10,vlan,02_VLAN配置指南.pdf;H3C-交换-04-VLAN配置.txt
+x06,cross,通用,思科与华为配置静态路由的写法有什么不同？,思科 ip route；华为 ip route-static,ip route;ip route-static,"03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf;S5700, S6700 V200R024C10 配置指南-IP单播路由.pdf"
+x07,cross,通用,思科与华为的 OSPF 宣告方式有什么区别？,思科 router ospf 下 network 网段 反掩码 area 0；华为在 area 视图内 network,network;area,"03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf;S5700, S6700 V200R024C10 配置指南-IP单播路由.pdf"
+x08,cross,通用,思科与 H3C 的 ACL 应用方式有何不同？,思科 ip access-group；H3C packet-filter,access-group;packet-filter,04_安全配置指南_ACL-端口安全-802.1X_1164页.pdf;H3C-S5560-01-ACL配置.html
+x09,cross,通用,思科与华为的 NAT 配置命令有什么区别？,思科 ip nat inside source … overload；华为 nat outbound 引用 ACL,ip nat;nat outbound,"05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf;NetEngine AR600, AR6100, AR6200, AR6300 V300R023 配置指南-IP业务（命令行）.pdf"
+x10,cross,通用,思科与华为查看路由表的命令分别是什么？,思科 show ip route；华为 display ip routing-table,show ip route;display ip routing-table,"03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf;S5700, S6700 V200R024C10 配置指南-IP单播路由.pdf"
+x11,cross,通用,思科与华为的接口命名有什么区别？,思科 GigabitEthernet1/0/1；华为 GigabitEthernet0/0/1,GigabitEthernet,"02_VLAN配置指南.pdf;S5700, S6700 V200R024C10 配置指南-设备管理.pdf"
+x12,cross,通用,思科与华为的 DHCP 服务器配置有什么差异？,思科 ip dhcp pool；华为 ip pool 并在接口 dhcp select global,ip pool;dhcp select,"05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf;NetEngine AR600, AR6100, AR6200, AR6300 V300R023 配置指南-IP业务（命令行）.pdf"
+x13,cross,通用,思科与 H3C 的 STP 边缘端口配置有何不同？,思科 spanning-tree portfast；H3C stp edged-port,portfast;edged-port,01_Layer2配置指南_VLAN-Trunk-STP.pdf;H3C-S5560-07-生成树配置.html
+x14,cross,通用,思科与华为的链路聚合配置有什么区别？,思科 channel-group；华为 eth-trunk,channel-group;eth-trunk,"01_Layer2配置指南_VLAN-Trunk-STP.pdf;S5700, S6700 V200R024C10 配置指南-以太网交换.pdf"
+x15,cross,通用,思科与 H3C 的 VRRP 配置差异是什么？,思科 vrrp 组号 ip 虚拟地址；H3C vrrp vrid 组号 virtual-ip,vrrp;virtual-ip,"H3C-S5560-08-VRRP配置.html;S5700, S6700 V200R024C10 配置指南-以太网交换.pdf"

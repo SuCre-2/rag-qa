@@ -1,0 +1,186 @@
+# ============================================================
+# 基于 RAG 的网络知识问答系统 —— 配置文件
+# 所有参数均可在不改代码的情况下调整
+# ============================================================
+
+app:
+  name: "网络知识问答系统"
+  host: "127.0.0.1"
+  port: 8000
+  # 前端展示用的系统版本号
+  version: "0.1.0"
+
+# ---------------- 数据库（唯一真源） ----------------
+# 密码不写在这里：从环境变量 MYSQL_PASSWORD 或 ~/.net_rag_secret 读取
+database:
+  host: "127.0.0.1"
+  port: 3306
+  user: "root"
+  name: "net_rag"
+  pool_size: 5
+  max_overflow: 10
+
+# ---------------- 语料来源 ----------------
+# vendor: huawei / h3c / cisco / general
+# doc_type: 教材 / 手册 / 标准 / 指南 / 笔记 / 实验
+# 新增资料后重跑 `python scripts/ingest.py` 即可增量入库
+sources:
+  - path: "D:/Desktop/RAG语料库/01-Cisco-官方文档"
+    vendor: cisco
+    doc_type: 手册
+    version: "IOS XE 26.x"
+  - path: "D:/Desktop/RAG语料库/02-Huawei-配置指南"
+    vendor: huawei
+    doc_type: 手册
+    version: "V200R024C10 / V300R023"
+  - path: "D:/Desktop/RAG语料库/03-H3C-配置指导"
+    vendor: h3c
+    doc_type: 手册
+    version: "S5560-EI 35XX"
+  - path: "D:/Desktop/RAG语料库/04-教材与笔记"
+    vendor: general
+    doc_type: 教材
+    version: "-"
+  - path: "D:/Desktop/RAG语料库/05-标准-RFC"
+    vendor: general
+    doc_type: 标准
+    version: "IETF"
+  - path: "D:/Desktop/RAG语料库/06-工具与其它"
+    vendor: general
+    doc_type: 手册
+    version: "-"
+  - path: "D:/Desktop/RAG语料库/08-课程实验"
+    vendor: general
+    doc_type: 实验
+    version: "课程实验"
+
+# ---------------- 语料裁剪 ----------------
+# 开题报告的目标规模是 4000–8000 个片段。原始语料（含 RFC、英文教材全文）
+# 远超这个量级，入库前按下面的规则裁剪；调大/调小都只影响入库，不影响代码。
+curate:
+  # 文件名包含这些片段的资料跳过（不进入知识库）
+  # 不设排除项：RFC、英文教材、Wireshark 手册、MPLS/BGP/IS-IS 章节全部入库
+  exclude_patterns: []
+  # 0 = 不做任何抽样，全文入库
+  max_chunks_per_file: 0
+
+# ---------------- 上传 ----------------
+upload:
+  dir: "D:/Desktop/RAG语料库/07-用户上传"
+  max_mb: 50
+
+# ---------------- 并发与限流 ----------------
+concurrency:
+  max_streams: 30          # 同时进行的流式问答上限（全局信号量）
+rate_limit:
+  per_minute: 60           # 每用户每分钟最多提问次数，0 = 不限
+
+# ---------------- 解析与清洗 ----------------
+parse:
+  # PDF 页眉页脚清理：在页面顶部/底部各取 N 行，跨页重复率超过阈值即判为噪声
+  header_footer_scan_lines: 3
+  header_footer_repeat_ratio: 0.6
+  # 目录页识别：连续出现 "....数字" 的行超过该比例，整页丢弃
+  toc_page_dot_ratio: 0.25
+  # 少于该字符数的页视为封面/空白页
+  min_page_chars: 40
+  # HTML 需要剥离的标签
+  html_drop_tags: ["nav", "footer", "header", "script", "style", "aside", "noscript"]
+
+# ---------------- 分块 ----------------
+chunk:
+  # 正文块长度上限（字），超过则按句切分
+  max_chars: 800
+  # 相邻块重叠（字）
+  overlap_chars: 120
+  # 命令/配置块不参与 800 字切分，但有硬上限
+  hard_max_chars: 1600
+  # 小于该长度的正文块并入下一块，避免碎块
+  min_chars: 60
+  # 把标题路径拼到正文前再向量化（提升召回，展示时仍用原文）
+  prepend_heading: true
+  # 标题路径分隔符
+  heading_sep: " > "
+
+# ---------------- 向量化 ----------------
+embedding:
+  # 优先使用本地已下载的模型目录；下载完 bge-m3 后改成 models/bge-m3 即可（1024 维）
+  # 也可填 HuggingFace 名称：BAAI/bge-m3 | BAAI/bge-small-zh-v1.5
+  model: "models/bge-m3"
+  device: auto            # auto / cuda / cpu
+  batch_size: 32
+  max_concurrent_queries: 4   # 并发查询时同时执行的向量编码上限
+  normalize: true
+  # bge-m3 输出 1024 维；回退模型为 512 / 384 维，入库时自动按实际维度创建集合
+  query_instruction: ""   # bge 系列中文检索可留空；需要时填 "为这个句子生成表示以用于检索相关文章："
+
+# ---------------- 向量库 ----------------
+vector_store:
+  backend: numpy
+  persist_dir: "data/index/chroma"
+  collection: "net_kb"
+  distance: "cosine"
+  # HNSW 参数（Chroma 默认值，片段上万后再调）
+  hnsw:
+    M: 16
+    construction_ef: 100
+    search_ef: 100
+
+# ---------------- 检索 ----------------
+retrieval:
+  # 两路召回数量
+  bm25_top_k: 50
+  vector_top_k: 50
+  # RRF
+  rrf_k: 60
+  # 融合后送入模型的片段数
+  final_top_k: 5
+  # 是否按厂商过滤（请求里显式指定 vendor 时生效）
+  vendor_filter: true
+  # 问题里只提到一个厂商（如"思科"）时自动收窄到该厂商；提到多个则不过滤
+  auto_vendor_filter: true
+  # 中文提问先映射成英文命令词再做 BM25（见 app/query_rewrite.py）
+  query_rewrite: true
+  # 跨厂商对比题：按厂商分别召回再合并
+  split_cross_vendor: true
+  cross_vendor_pool: 30
+  # 命令类问题未指定厂商时，按厂商分别召回（否则中文手册会占满候选）
+  command_multi_vendor: true
+  vendor_pool: 20
+  all_vendors: [cisco, huawei, h3c, general]
+  # 命令类查询加权：命中命令块的片段在 RRF 分上乘该系数（基础值）
+  command_boost: 1.0
+  # 识别出"命令类提问"（含 命令/配置/怎么配 等词）时的加权系数
+  command_intent_boost: 1.0
+  # 检索结果缓存有效期（秒）；索引版本变化时自动清空
+  cache_ttl_s: 300
+
+# ---------------- BM25 分词 ----------------
+tokenizer:
+  # 英文命令短语（整条保留为一个 token，同时保留各词项）
+  keep_phrases: true
+  phrase_max_words: 4
+  # 参与 BM25 打分的词数上限（按 IDF 取最高的），控制延迟也去掉低区分度词
+  max_query_terms: 30
+  lowercase: true
+
+# ---------------- 生成 ----------------
+generation:
+  provider: deepseek
+  model: "deepseek-chat"
+  base_url: "https://api.deepseek.com"
+  temperature: 0.2
+  max_tokens: 1200
+  timeout_s: 60
+  # 未配置 API Key 时的降级策略：extractive = 抽取式回答（不调用模型）
+  fallback: extractive
+  system_prompt_file: "app/prompts/system_rag.txt"
+  system_prompt_file_no_rag: "app/prompts/system_no_rag.txt"
+  # 上下文预算（字符），超出则从低分片段开始截断
+  max_context_chars: 12000
+
+# ---------------- 评测 ----------------
+eval:
+  questions_file: "data/eval/questions.csv"
+  result_dir: "data/eval/results"
+  concurrency: 4            # 评测并发题数（同题 RAG/直答也会并行）

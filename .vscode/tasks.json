@@ -1,0 +1,46 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "启动服务",
+      "type": "shell",
+      "command": "python",
+      "args": ["-m", "uvicorn", "app.api:app", "--host", "127.0.0.1", "--port", "8000"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "启动入库 Worker",
+      "type": "shell",
+      "command": "python",
+      "args": ["scripts/worker.py"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "重建索引",
+      "type": "shell",
+      "command": "python",
+      "args": ["scripts/ingest.py", "--rebuild"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "健康检查",
+      "type": "shell",
+      "command": "python",
+      "args": ["scripts/healthcheck.py"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "前端构建",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "build"],
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "problemMatcher": []
+    }
+  ]
+}

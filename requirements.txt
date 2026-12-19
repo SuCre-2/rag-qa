@@ -1,0 +1,25 @@
+# ---- 核心依赖 ----
+fastapi>=0.110
+uvicorn>=0.27
+pydantic>=2.6
+PyMuPDF>=1.24
+sentence-transformers>=2.7
+rank_bm25>=0.2.2
+jieba>=0.42
+PyYAML>=6.0
+openai>=1.30
+numpy>=1.26
+sqlalchemy>=2.0
+pymysql>=1.1
+bcrypt>=4.0
+python-multipart>=0.0.9
+
+# ---- 可选：Chroma 向量库 ----
+# 本机 1.5.9 在 Windows 无法持久化 HNSW，默认改用 numpy 精确检索（见桌面 RAG系统说明/01-选型说明-Chroma与精确检索.md）
+# 换到可用环境时再装：pip install chromadb
+# chromadb>=0.5
+
+# ---- 深度学习后端 ----
+# PyPI 的 torch 是 CPU 版；要用 GPU（BGE-M3 嵌入快 50 倍）按下面命令装 CUDA 版：
+#   pip install torch --index-url https://download.pytorch.org/whl/cu126
+torch>=2.2

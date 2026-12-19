@@ -1,0 +1,9 @@
+{
+  "python.defaultInterpreterPath": "D:\\py312\\python.exe",
+  "python.terminal.activateEnvironment": false,
+  "python-envs.defaultEnvManager": "ms-python.python:system",
+  "files.encoding": "utf8",
+  "terminal.integrated.env.windows": {
+    "PYTHONUTF8": "1"
+  }
+}

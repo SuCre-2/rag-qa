@@ -1,0 +1,283 @@
+"""随机抽题评测：对题库中的题目分别跑 RAG 与直答，计算指标并流式输出。
+
+指标口径：
+  * 要点覆盖率：must_have 中的每个要点（用 | 分隔同义写法）命中任一即得分
+  * 全中：所有要点都命中
+  * 证据召回率：must_have 要点出现在 top-k 检索片段中的比例（衡量检索环节）
+  * 要点有据率：RAG 答对的要点中，能在检索片段里找到依据的比例（衡量生成是否扎根资料）
+  * 引用有效率：RAG 答案 [n] 角标中，编号落在实际检索结果范围内的比例
+  * 胜/平/负：逐题比较 RAG 与直答的（全中, 覆盖率）得分
+"""
+from __future__ import annotations
+
+import asyncio
+import csv
+import random
+import re
+import time
+import unicodedata
+from collections import defaultdict
+from pathlib import Path
+
+from .config import Config
+
+QFILE = "data/eval/questions_v2.csv"
+QSCENARIO = "data/eval/questions_scenario.csv"
+
+
+def _norm(s: str) -> str:
+    s = unicodedata.normalize("NFKC", s or "").lower()
+    s = s.replace("—", "-").replace("–", "-").replace("‐", "-").replace("‑", "-")
+    # 判分不受 Markdown 强调/行内代码标记影响（如 **5** 与 5 等价）
+    s = s.replace("**", "").replace("*", "").replace("`", "")
+    for ch in ("“", "”", "‘", "’", "\"", "'"):
+        s = s.replace(ch, "")
+    return re.sub(r"\s+", " ", s)
+
+
+def _match_groups(text: str, keys: list[str]) -> tuple[list[str], list[str]]:
+    """返回 (命中要点列表, 缺失要点列表)，每个要点取同义组第一个写法作展示名。"""
+    a = _norm(text)
+    hits, missing = [], []
+    for k in keys:
+        alts = [x for x in k.split("|") if x.strip()]
+        if not alts:
+            continue
+        if any(_norm(x) in a for x in alts):
+            hits.append(alts[0])
+        else:
+            missing.append(alts[0])
+    return hits, missing
+
+
+def score_answer(answer: str, keys: list[str]) -> tuple[float, bool]:
+    groups = [k for k in keys if k.split("|")]
+    if not groups:
+        return 1.0, True
+    hits, _ = _match_groups(answer, groups)
+    hit = len(hits)
+    return hit / len(groups), hit == len(groups)
+
+
+def load_questions(cfg: Config, bank: str = "base") -> list[dict]:
+    if bank in ("all", "mixed", "random"):
+        rows: list[dict] = []
+        for name in (QFILE, QSCENARIO):
+            with open(cfg.resolve(name), encoding="utf-8-sig") as f:
+                rows.extend(csv.DictReader(f))
+        return rows
+    path = cfg.resolve(QSCENARIO if bank == "scenario" else QFILE)
+    with open(path, encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+
+def _pick(rows: list[dict], count: int, sampling: str, rnd: random.Random) -> list[dict]:
+    """抽样：random=纯随机；stratified=按题型分层均匀覆盖；targeted=只抽语料独有/版本差异题并按题型分层。"""
+    if sampling == "targeted":
+        rows = [r for r in rows if r.get("class") in ("独有", "版本", "场景")] or rows
+    n = min(count, len(rows))
+    if sampling in ("stratified", "targeted"):
+        strata: dict[str, list[dict]] = defaultdict(list)
+        for r in rows:
+            strata[r["type"]].append(r)
+        for v in strata.values():
+            rnd.shuffle(v)
+        keys = sorted(strata)
+        picked = []
+        while len(picked) < n:
+            progressed = False
+            for k in keys:
+                if strata[k] and len(picked) < n:
+                    picked.append(strata[k].pop())
+                    progressed = True
+            if not progressed:
+                break
+        return picked
+    return rnd.sample(rows, n)
+
+
+def _summarize(items: list[dict], key: str | None = None) -> dict:
+    groups: dict[str, list[dict]] = defaultdict(list)
+    for it in items:
+        groups[it[key] if key else "总体"].append(it)
+    out = {}
+    for g, arr in groups.items():
+        n = len(arr)
+        points = sum(x["points"] for x in arr)
+        rag_hit = sum(x["rag_hit"] for x in arr)
+        dir_hit = sum(x["direct_hit"] for x in arr)
+        cites = sum(x["cites"] for x in arr)
+        valid_cites = sum(x["cites_valid"] for x in arr)
+        out[g] = {
+            "题数": n,
+            "RAG 全中": sum(1 for x in arr if x["rag_all"]),
+            "直答 全中": sum(1 for x in arr if x["direct_all"]),
+            "RAG 全中率": round(sum(1 for x in arr if x["rag_all"]) / n, 3),
+            "直答 全中率": round(sum(1 for x in arr if x["direct_all"]) / n, 3),
+            "要点总数": points,
+            "RAG 要点命中": rag_hit,
+            "直答 要点命中": dir_hit,
+            "RAG 覆盖率": round(rag_hit / points, 3) if points else 0.0,
+            "直答 覆盖率": round(dir_hit / points, 3) if points else 0.0,
+            "RAG 胜": sum(1 for x in arr if x["win"] == 1),
+            "平": sum(1 for x in arr if x["win"] == 0),
+            "直答 胜": sum(1 for x in arr if x["win"] == -1),
+            "净胜": sum(x["win"] for x in arr),
+            "证据召回率": round(sum(x["evidence_cov"] for x in arr) / n, 3),
+            "要点有据率": round(sum(x["grounded_rate"] for x in arr) / n, 3),
+            "引用有效率": round(valid_cites / cites, 3) if cites else 0.0,
+            "RAG 平均引用": round(cites / n, 1),
+            "RAG 平均耗时ms": round(sum(x["rag_ms"] for x in arr) / n),
+            "RAG 平均检索ms": round(sum(x["retrieval_ms"] for x in arr) / n),
+            "RAG 平均生成ms": round(sum(x["rag_gen_ms"] for x in arr) / n),
+            "直答 平均耗时ms": round(sum(x["direct_ms"] for x in arr) / n),
+            "Hit@1": round(sum(x.get("hit@1", 0) for x in arr) / n, 3),
+            "Hit@3": round(sum(x.get("hit@3", 0) for x in arr) / n, 3),
+            "Hit@5": round(sum(x.get("hit@5", 0) for x in arr) / n, 3),
+            "MRR": round(sum(x.get("mrr", 0.0) for x in arr) / n, 3),
+        }
+    return out
+
+
+async def run_eval(cfg: Config, svc, count: int = 5, qtype: str = "all",
+                   qclass: str = "all", seed: int | None = None,
+                   sampling: str = "stratified", bank: str = "base"):
+    """异步生成器：start → item... → summary"""
+    rows = load_questions(cfg, bank)
+    if qtype and qtype != "all":
+        rows = [r for r in rows if r["type"] == qtype]
+    if qclass and qclass != "all":
+        rows = [r for r in rows if r["class"] == qclass]
+    if not rows:
+        yield {"type": "error", "message": "没有符合条件的题目"}
+        return
+    rnd = random.Random(seed) if seed is not None else random.Random()
+    picked = _pick(rows, count, sampling, rnd)
+
+    yield {"type": "start", "total": len(picked), "available": len(rows),
+           "sampling": sampling, "bank": bank}
+
+    concurrency = max(1, int(cfg.get_path("eval.concurrency", 4)))
+    sem = asyncio.Semaphore(concurrency)
+
+    async def run_one(i: int, r: dict):
+        question = r["question"]
+        keys = [k.strip() for k in r.get("must_have", "").split(";") if k.strip()]
+        n_points = len([k for k in keys if k.split("|")])
+
+        async def run_rag():
+            t0 = time.perf_counter()
+            hits = await asyncio.to_thread(svc.retrieve_cached, question, 5, None)
+            retr_ms = round((time.perf_counter() - t0) * 1000)
+            tg = time.perf_counter()
+            text = ""
+            try:
+                async for d in svc.generator.astream(question, hits, True, None, None):
+                    text += d
+            except Exception as e:
+                text += f"[生成失败] {e}"
+            return text, hits, retr_ms, round((time.perf_counter() - tg) * 1000)
+
+        async def run_direct():
+            t1 = time.perf_counter()
+            text = ""
+            try:
+                async for d in svc.generator.astream(question, [], False, None, None):
+                    text += d
+            except Exception as e:
+                text += f"[生成失败] {e}"
+            return text, round((time.perf_counter() - t1) * 1000)
+
+        # 同一题的 RAG 与直答并行；不同题之间按 eval.concurrency 并发
+        a_task = asyncio.create_task(run_rag())
+        b_task = asyncio.create_task(run_direct())
+        a_text, hits, retr_ms, rag_gen_ms = await a_task
+        b_text, direct_ms = await b_task
+        rag_ms = retr_ms + rag_gen_ms
+
+        context = "\n".join(h.get("text", "") for h in hits)
+        gold_files = [f.strip() for f in (r.get("gold_file") or "").split(";") if f.strip()]
+        retrieval_rank = 0
+        if gold_files:
+            for idx, h in enumerate(hits, 1):
+                if h.get("meta", {}).get("file", "") in gold_files:
+                    retrieval_rank = idx
+                    break
+        a_hits, a_miss = _match_groups(a_text, keys)
+        b_hits, b_miss = _match_groups(b_text, keys)
+        ctx_hits, _ = _match_groups(context, keys)
+        a_cov = len(a_hits) / n_points if n_points else 1.0
+        b_cov = len(b_hits) / n_points if n_points else 1.0
+        a_all = bool(n_points) and len(a_hits) == n_points
+        b_all = bool(n_points) and len(b_hits) == n_points
+        if not n_points:
+            a_all = b_all = True
+
+        evidence_cov = len(ctx_hits) / n_points if n_points else 1.0
+        grounded_hits = [k for k in a_hits if k in set(ctx_hits)]
+        grounded_rate = (len(grounded_hits) / len(a_hits)) if a_hits else 0.0
+
+        cite_nums = [int(x) for x in re.findall(r"\[(\d{1,2})\]", a_text)]
+        cites = len(cite_nums)
+        valid_cites = sum(1 for n in cite_nums if 1 <= n <= len(hits))
+        cites_valid_rate = (valid_cites / cites) if cites else 0.0
+
+        if (a_all, a_cov) > (b_all, b_cov):
+            win = 1
+        elif (a_all, a_cov) < (b_all, b_cov):
+            win = -1
+        else:
+            win = 0
+
+        item = {
+            "id": r.get("id", ""), "type": r.get("type", ""), "class": r.get("class", ""),
+            "question": question,
+            "gold_answer": r.get("gold_answer", ""),
+            "must_have": r.get("must_have", ""),
+            "points": n_points,
+            "rag_cov": round(a_cov, 2), "rag_all": int(a_all),
+            "direct_cov": round(b_cov, 2), "direct_all": int(b_all),
+            "rag_hit": len(a_hits), "direct_hit": len(b_hits),
+            "rag_missing": "；".join(a_miss), "direct_missing": "；".join(b_miss),
+            "evidence_cov": round(evidence_cov, 3),
+            "grounded_rate": round(grounded_rate, 3),
+            "cites": cites, "cites_valid": valid_cites,
+            "cites_valid_rate": round(cites_valid_rate, 3),
+            "win": win,
+            "retrieval_ms": retr_ms,
+            "rag_gen_ms": rag_gen_ms,
+            "rag_ms": rag_ms, "direct_ms": direct_ms,
+            "rag_sources": len(hits),
+            "gold_file": r.get("gold_file", ""),
+            "has_gold": int(bool(gold_files)),
+            "retrieval_rank": retrieval_rank,
+            "hit@1": int(retrieval_rank == 1),
+            "hit@3": int(1 <= retrieval_rank <= 3),
+            "hit@5": int(1 <= retrieval_rank <= 5),
+            "mrr": round(1.0 / retrieval_rank, 3) if retrieval_rank else 0.0,
+        }
+        return i, item
+
+    async def guarded(i: int, r: dict):
+        async with sem:
+            return await run_one(i, r)
+
+    tasks = [asyncio.create_task(guarded(i, r)) for i, r in enumerate(picked, 1)]
+    items = []
+    received = 0
+    for fut in asyncio.as_completed(tasks):
+        i, item = await fut
+        items.append(item)
+        received += 1
+        yield {"type": "item", "index": i, "total": len(picked),
+               "done": received, "data": item}
+
+    summary = {
+        "total": len(items),
+        "sampling": sampling,
+        "bank": bank,
+        "overall": _summarize(items),
+        "by_type": _summarize(items, "type"),
+        "by_class": _summarize(items, "class"),
+    }
+    yield {"type": "summary", **summary}

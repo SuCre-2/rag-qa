@@ -1,0 +1,20 @@
+# 敏感配置
+.env
+.env.*
+!.env.example
+
+# 本地模型与向量/索引数据
+models/
+data/index/
+data/server.log
+data/loadtest_result.json
+data/eval/results/
+
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 前端依赖
+frontend/node_modules/

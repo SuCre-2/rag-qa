@@ -1,0 +1,6 @@
+id,type,question,gold_answer,gold_source,note
+a01,concept,H3C S5560 上一个端口作为单向源端口，最多可以加入几个镜像组？,四个（作为双向源端口最多两个）,H3C-S5560-12-镜像配置.html,直答答成"2 个"，RAG 答对并给出页码
+a02,concept,H3C S5560 配置反射端口后，端口的双工模式和速率还能改吗？,不能，相关属性只能取缺省值,H3C-S5560-12-镜像配置.html,直答答成"可以改"，与文档相反
+a03,concept,思科交换机上 VTP 共有几种模式？,4 种（server/client/transparent/off）,02_VLAN配置指南.pdf,直答答成"3 种"，漏掉 off 模式
+a04,concept,H3C 镜像组里源端口还能被用作反射端口或目的端口吗？,不能,H3C-S5560-12-镜像配置.html,待核
+a05,concept,Cisco Catalyst 9300 的 SPAN 会话里，source 的 both 表示什么方向？,同时监控收发两个方向,-,待核：需从 07b 端口镜像 SPAN 中确认页码
