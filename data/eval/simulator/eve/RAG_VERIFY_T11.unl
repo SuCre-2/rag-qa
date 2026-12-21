@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<lab name="RAG_VERIFY_T11" id="b51e068a-2c5a-4563-97a7-e785b4cf8690" version="1" scripttimeout="300" lock="0" author="rag">
+  <description>EVE validation T11 OSPF</description>
+  <topology>
+    <nodes>
+      <node id="1" name="R1" type="qemu" template="vios" image="vios-adventerprisek9-m.SPA.157-3.M3" console="telnet" cpu="1" cpulimit="1" ram="512" ethernet="4" uuid="aeb330bd-0a64-4693-9d38-2346fe2ba780" qemu_options="-machine type=pc,accel=kvm -serial mon:stdio -nographic -no-user-config -nodefaults -rtc base=utc -cpu host" qemu_version="2.12.0" qemu_arch="x86_64" delay="0" icon="Router.png" config="0" left="400" top="150">
+        <interface id="0" name="Gi0/0" type="ethernet" network_id="3"/>
+        <interface id="1" name="Gi0/1" type="ethernet" network_id="4"/>
+      </node>
+      <node id="2" name="R2" type="qemu" template="vios" image="vios-adventerprisek9-m.SPA.157-3.M3" console="telnet" cpu="1" cpulimit="1" ram="512" ethernet="4" uuid="1b76bb0f-8d3d-4a71-9ec9-f0f7b3c711bc" qemu_options="-machine type=pc,accel=kvm -serial mon:stdio -nographic -no-user-config -nodefaults -rtc base=utc -cpu host" qemu_version="2.12.0" qemu_arch="x86_64" delay="0" icon="Router.png" config="0" left="800" top="150">
+        <interface id="0" name="Gi0/0" type="ethernet" network_id="5"/>
+        <interface id="1" name="Gi0/1" type="ethernet" network_id="4"/>
+      </node>
+      <node id="3" name="SW1" type="qemu" template="viosl2" image="viosl2-adventerprisek9-m.cml.SSA.high_iron_20180510" console="telnet" cpu="1" cpulimit="1" ram="512" ethernet="8" uuid="2249f8f6-8f62-4947-b96a-7d965606b063" qemu_options="-machine type=pc,accel=kvm -serial mon:stdio -nographic -no-user-config -nodefaults -rtc base=utc -cpu host" qemu_version="2.12.0" qemu_arch="x86_64" delay="0" icon="Switch L3.png" config="0" left="400" top="400">
+        <interface id="1" name="Gi0/1" type="ethernet" network_id="3"/>
+        <interface id="2" name="Gi0/2" type="ethernet" network_id="1"/>
+        <interface id="3" name="Gi0/3" type="ethernet" network_id="2"/>
+      </node>
+      <node id="4" name="SW2" type="qemu" template="viosl2" image="viosl2-adventerprisek9-m.cml.SSA.high_iron_20180510" console="telnet" cpu="1" cpulimit="1" ram="512" ethernet="8" uuid="c5f30fa4-cda7-4ee8-b863-03889461cf67" qemu_options="-machine type=pc,accel=kvm -serial mon:stdio -nographic -no-user-config -nodefaults -rtc base=utc -cpu host" qemu_version="2.12.0" qemu_arch="x86_64" delay="0" icon="Switch L3.png" config="0" left="800" top="400">
+        <interface id="1" name="Gi0/1" type="ethernet" network_id="5"/>
+        <interface id="2" name="Gi0/2" type="ethernet" network_id="6"/>
+      </node>
+      <node id="5" name="PC1" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" icon="Desktop.png" config="0" left="250" top="550">
+        <interface id="0" name="eth0" type="ethernet" network_id="1"/>
+      </node>
+      <node id="6" name="PC2" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" icon="Desktop.png" config="0" left="950" top="550">
+        <interface id="0" name="eth0" type="ethernet" network_id="6"/>
+      </node>
+      <node id="7" name="SRV" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" icon="Desktop.png" config="0" left="520" top="550">
+        <interface id="0" name="eth0" type="ethernet" network_id="2"/>
+      </node>
+    </nodes>
+    <networks>
+      <network id="1" type="bridge" name="Net1_PC1_SW1" left="600" top="400" visibility="1"/>
+      <network id="2" type="bridge" name="Net2_SRV_SW1" left="600" top="400" visibility="1"/>
+      <network id="3" type="bridge" name="Net3_SW1_R1" left="600" top="400" visibility="1"/>
+      <network id="4" type="bridge" name="Net4_R1_R2" left="600" top="400" visibility="1"/>
+      <network id="5" type="bridge" name="Net5_R2_SW2" left="600" top="400" visibility="1"/>
+      <network id="6" type="bridge" name="Net6_PC2_SW2" left="600" top="400" visibility="1"/>
+    </networks>
+  </topology>
+</lab>

@@ -17,3 +17,12 @@
 5. 加权分：`S = 0.20*拓扑理解 + 0.25*参数正确性 + 0.40*目标达成 + 0.15*解释与依据`；目标未通过时标记“目标未达成”，加权分只作辅助。
 
 > 未实际在设备/模拟器执行的目标，不写成“实验验证生效”；按“人工评审通过 / 待模拟器验证”如实记录。
+
+## EVE-NG 实测（2026-12-21）
+- 虚拟机：`D:\Virtual Machines\EVE\EVE.vmx`，IP `192.168.153.130`，Web `http://192.168.153.130`（admin/eve），EVE-NG 2.0.3-105；`/dev/kvm` 可用。
+- 已验证 **T11（企业总部—分支 OSPF）**：实验 `RAG_VERIFY_T11`（归档 `eve/RAG_VERIFY_T11.unl`）
+  - 节点：R1/R2 `vios`，SW1/SW2 `viosl2`，PC1/PC2/SRV `vpcs`；
+  - 配置结果：R1↔R2 OSPF 邻居 `FULL`，R1 学到 `O 192.168.20.0/24 via 10.0.0.2`；PC1 ping PC2 与 PC2 ping PC1 均为 84 bytes 回包；R1 ping PC2 `!!! 3/3`；
+  - 证据：`eve_verify_T11.json`；`topology_manual_review.csv` 的 `TOP-T11-04` 已填 `manual_goal_passed=是`；
+  - 平台差异：vIOS 无 Serial 接口，WAN 用 `Gi0/1` + `ip ospf network point-to-point` 替代题目中的 `S0/0/0`；交换机用 Cisco `viosl2`，命令语义等价。
+- 其余可用镜像：`c3725`/`c7200`/`iol`/`asa`/`asav`、`huaweiar1k`、`h3cvsr2k`、`vpcs`。华为 AR1000v 控制台为 VNC、H3C vSR2000 为路由器（不能替代 H3C 二层交换机），相关拓扑仍需 eNSP/人工评审或后续适配。

@@ -1,0 +1,404 @@
+{
+  "time": "2026-12-21 19:13:40",
+  "topology": "T11",
+  "platform": "EVE-NG 2.0.3-105",
+  "devices": {
+    "R1": [
+      {
+        "cmd": "",
+        "out": "Router>\nRouter>"
+      },
+      {
+        "cmd": "enable",
+        "out": "enable\nRouter#\nRouter#"
+      },
+      {
+        "cmd": "configure terminal",
+        "out": "configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nRouter(config)#\nRouter(config)#"
+      },
+      {
+        "cmd": "hostname R1",
+        "out": "hostname R1\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "no ip domain-lookup",
+        "out": "no ip domain-lookup\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/0",
+        "out": "interface GigabitEthernet0/0\nR1(config-if)#\nR1(config-if)#"
+      },
+      {
+        "cmd": " ip address 192.168.10.254 255.255.255.0",
+        "out": "ip address 192.168.10.254 255.255.255.0\nR1(config-if)#\nR1(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nR1(config-if)#\nR1(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/1",
+        "out": "interface GigabitEthernet0/1\nR1(config-if)#\nR1(config-if)#"
+      },
+      {
+        "cmd": " ip address 10.0.0.1 255.255.255.252",
+        "out": "ip address 10.0.0.1 255.255.255.252\nR1(config-if)#\nR1(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nR1(config-if)#\nR1(config-if)#\n*Dec 21 11:09:48.012: %LINK-3-UPDOWN: Interface GigabitEthernet0/0, changed state to up\n*Dec 21 11:09:49.012: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to up"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "router ospf 1",
+        "out": "router ospf 1\nR1(config-router)#\nR1(config-router)#"
+      },
+      {
+        "cmd": " router-id 1.1.1.1",
+        "out": "router-id 1.1.1.1\nR1(config-router)#\nR1(config-router)#"
+      },
+      {
+        "cmd": " network 192.168.10.0 0.0.0.255 area 0",
+        "out": "network 192.168.10.0 0.0.0.255 area 0\nR1(config-router)#\nR1(config-router)#\n*Dec 21 11:09:51.202: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up"
+      },
+      {
+        "cmd": " network 10.0.0.0 0.0.0.3 area 0",
+        "out": "network 10.0.0.0 0.0.0.3 area 0\nR1(config-router)#\nR1(config-router)#\n*Dec 21 11:09:52.202: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitE"
+      },
+      {
+        "cmd": " end",
+        "out": "thernet0/1, changed state to up end\nR1#\nR1#"
+      },
+      {
+        "cmd": "write memory",
+        "out": "write memory\nBuilding configuration..."
+      },
+      {
+        "cmd": "show ip interface brief",
+        "out": "[OK]\n*Dec 21 11:09:53.743: %SYS-5-CONFIG_I: Configured from console by console\nR1#\nR1#show ip interface brief\nInterface                  IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0         192.168.10.254  YES manual up                    up      \nGigabitEthernet0/1         10.0.0.1        YES manual up                    up      \nGigabitEthernet0/2         unassigned      YES unset  administratively down down    \nGigabitEthernet0/3         unassigned      YES unset  admi"
+      }
+    ],
+    "R2": [
+      {
+        "cmd": "",
+        "out": "Router>\nRouter>"
+      },
+      {
+        "cmd": "enable",
+        "out": "enable\nRouter#\nRouter#"
+      },
+      {
+        "cmd": "configure terminal",
+        "out": "configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nRouter(config)#\nRouter(config)#"
+      },
+      {
+        "cmd": "hostname R2",
+        "out": "hostname R2\nR2(config)#\nR2(config)#"
+      },
+      {
+        "cmd": "no ip domain-lookup",
+        "out": "no ip domain-lookup\nR2(config)#\nR2(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/0",
+        "out": "interface GigabitEthernet0/0\nR2(config-if)#\nR2(config-if)#"
+      },
+      {
+        "cmd": " ip address 192.168.20.254 255.255.255.0",
+        "out": "ip address 192.168.20.254 255.255.255.0\nR2(config-if)#\nR2(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nR2(config-if)#\nR2(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nR2(config)#\nR2(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/1",
+        "out": "interface GigabitEthernet0/1\nR2(config-if)#\nR2(config-if)#"
+      },
+      {
+        "cmd": " ip address 10.0.0.2 255.255.255.252",
+        "out": "ip address 10.0.0.2 255.255.255.252\nR2(config-if)#\nR2(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nR2(config-if)#\nR2(config-if)#\n*Dec 21 11:10:09.373: %LINK-3-UPDOWN: Interfac"
+      },
+      {
+        "cmd": " exit",
+        "out": "e GigabitEthernet0/0, changed state to up\n*Dec 21 11:10:10.376: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to up exit\nR2(config)#\nR2(config)#"
+      },
+      {
+        "cmd": "router ospf 1",
+        "out": "router ospf 1\nR2(config-router)#\nR2(config-router)#"
+      },
+      {
+        "cmd": " router-id 2.2.2.2",
+        "out": "router-id 2.2.2.2\nR2(config-router)#\nR2(config-router)#"
+      },
+      {
+        "cmd": " network 192.168.20.0 0.0.0.255 area 0",
+        "out": "network 192.168.20.0 0.0.0.255 area 0\nR2(config-router)#\nR2(config-router)#\n*Dec 21 11:10:12.593: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up\n*Dec 21 11:10:13.593:"
+      },
+      {
+        "cmd": " network 10.0.0.0 0.0.0.3 area 0",
+        "out": "%LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to up network 10.0.0.0 0.0.0.3 area 0\nR2(config-router)#\nR2(config-router)#"
+      },
+      {
+        "cmd": " end",
+        "out": "end\nR2#\nR2#"
+      },
+      {
+        "cmd": "write memory",
+        "out": "write memory\nBuilding configuration...\n\n*Dec 21 11:10:15.180: %SYS-5-CONFIG_I: Configured from console by console"
+      },
+      {
+        "cmd": "show ip interface brief",
+        "out": "[OK]\nR2#\nR2#show ip interface brief\nInterface                  IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0         192.168.20.254  YES manual up                    up      \nGigabitEthernet0/1         10.0.0.2        YES manual up                    up      \nGigabitEthernet0/2         unassigned      YES unset  administratively down down    \nGigabitEthernet0/3         unassigned      YES unset  administratively down down    \nR2#\nR2#"
+      }
+    ],
+    "SW1": [
+      {
+        "cmd": "enable",
+        "out": "enable\nSwitch#\nSwitch#"
+      },
+      {
+        "cmd": "configure terminal",
+        "out": "configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nSwitch(config)#\nSwitch(config)#"
+      },
+      {
+        "cmd": "hostname SW1",
+        "out": "hostname SW1\nSW1(config)#\nSW1(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/1",
+        "out": "interface GigabitEthernet0/1\nSW1(config-if)#\nSW1(config-if)#"
+      },
+      {
+        "cmd": " switchport mode access",
+        "out": "switchport mode access\nSW1(config-if)#\nSW1(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nSW1(config-if)#\nSW1(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nSW1(config)#\nSW1(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/2",
+        "out": "interface GigabitEthernet0/2\nSW1(config-if)#\nSW1(config-if)#"
+      },
+      {
+        "cmd": " switchport mode access",
+        "out": "switchport mode access\nSW1(config-if)#\nSW1(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nSW1(config-if)#\nSW1(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nSW1(config)#\nSW1(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/3",
+        "out": "interface GigabitEthernet0/3\nSW1(config-if)#\nSW1(config-if)#"
+      },
+      {
+        "cmd": " switchport mode access",
+        "out": "switchport mode access\nSW1(config-if)#\nSW1(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nSW1(config-if)#\nSW1(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nSW1(config)#\nSW1(config)#"
+      },
+      {
+        "cmd": "end",
+        "out": "end\nSW1#\nSW1#"
+      },
+      {
+        "cmd": "write memory",
+        "out": "write memory\nBuilding configuration...\n\n*Dec 21 11:07:02.230: %SYS-5-CONFIG_I: Configured from console by consoleCompressed configuration from 2861 bytes to 1624 bytes"
+      },
+      {
+        "cmd": "show interfaces status",
+        "out": "["
+      }
+    ],
+    "SW2": [
+      {
+        "cmd": "enable",
+        "out": "enable\nSwitch#\nSwitch#"
+      },
+      {
+        "cmd": "configure terminal",
+        "out": "configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nSwitch(config)#\nSwitch(config)#"
+      },
+      {
+        "cmd": "hostname SW2",
+        "out": "hostname SW2\nSW2(config)#\nSW2(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/1",
+        "out": "interface GigabitEthernet0/1\nSW2(config-if)#\nSW2(config-if)#"
+      },
+      {
+        "cmd": " switchport mode access",
+        "out": "switchport mode access\nSW2(config-if)#\nSW2(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nSW2(config-if)#\nSW2(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nSW2(config)#\nSW2(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/2",
+        "out": "interface GigabitEthernet0/2\nSW2(config-if)#\nSW2(config-if)#"
+      },
+      {
+        "cmd": " switchport mode access",
+        "out": "switchport mode access\nSW2(config-if)#\nSW2(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nSW2(config-if)#\nSW2(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nSW2(config)#\nSW2(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/3",
+        "out": "interface GigabitEthernet0/3\nSW2(config-if)#\nSW2(config-if)#"
+      },
+      {
+        "cmd": " switchport mode access",
+        "out": "switchport mode access\nSW2(config-if)#\nSW2(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nSW2(config-if)#\nSW2(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nSW2(config)#\nSW2(config)#"
+      },
+      {
+        "cmd": "end",
+        "out": "end\nSW2#\nSW2#"
+      },
+      {
+        "cmd": "write memory",
+        "out": "write memory\nBuilding configuration..."
+      },
+      {
+        "cmd": "show interfaces status",
+        "out": "Compressed configuration from 2861 bytes to 1630 bytes[OK]\n*Dec 21 11:07:03.487: %SYS-5-CONFIG_I: Configured from console by console\nSW2#\nSW2#show interfaces status\n\nPort      Name               Status       Vlan       Duplex  Speed Type \nGi0/0                        con"
+      }
+    ],
+    "PC1": [
+      {
+        "cmd": "ip 192.168.10.10/24 192.168.10.254",
+        "out": "PC1 : 192.168.10.10 255.255.255.0 gateway 192.168.10.254\n\nVPCS> show ip\n\nNAME        : VPCS[1]\nIP/MASK     : 192.168.10.10/24\nGATEWAY     : 192.168.10.254\nDNS         : \nMAC         : 00:50:79:66:68:05\nLPORT       : 20000\nRHOST:PORT  : 127.0.0.1:30000\nMTU         : 1500\n\nVPCS> \nVPCS>"
+      },
+      {
+        "cmd": "save",
+        "out": "save\nSaving startup configuration to startup.vpc\n.  done\n\nVPCS>"
+      },
+      {
+        "cmd": "show ip",
+        "out": "show ip\n\nNAME        : VPCS[1]\nIP/MASK     : 192.168.10.10/24\nGATEWAY     : 192.168.10.254\nDNS         : \nMAC         : 00:50:79:66:68:05\nLPORT       : 20000\nRHOST:PORT  : 127.0.0.1:30000\nMTU         : 1500\n\nVPCS>"
+      }
+    ],
+    "PC2": [
+      {
+        "cmd": "ip 192.168.20.10/24 192.168.20.254",
+        "out": "Welcome to Virtual PC Simulator, version 1.0 (0.8c)\nDedicated to Daling.\nBuild time: Dec 31 2016 01:22:17\nCopyright (c) 2007-2015, Paul Meng (mirnshi@gmail.com)\nAll rights reserved.\n\nVPCS is free software, distributed under the terms of the \"BSD\" licence.\nSource code and license can be found at vpcs.sf.net.\nFor more information, please visit wiki.freecode.com.cn.\nModified version supporting unetlab by unetlab team\n\nPress '?' to get help.\n\nVPCS>"
+      },
+      {
+        "cmd": "save",
+        "out": "save\nSaving startup configuration to startup.vpc\n.  done\n\nVPCS>"
+      },
+      {
+        "cmd": "show ip",
+        "out": "show ip\n\nNAME        : VPCS[1]\nIP/MASK     : 0.0.0.0/0\nGATEWAY     : 0.0.0.0\nDNS         : \nMAC         : 00:50:79:66:68:06\nLPORT       : 20000\nRHOST:PORT  : 127.0.0.1:30000\nMTU         : 1500\n\nVPCS>"
+      }
+    ],
+    "SRV": [
+      {
+        "cmd": "ip 192.168.10.200/24 192.168.10.254",
+        "out": "Welcome to Virtual PC Simulator, version 1.0 (0.8c)\nDedicated to Daling.\nBuild time: Dec 31 2016 01:22:17\nCopyright (c) 2007-2015, Paul Meng (mirnshi@gmail.com)\nAll rights reserved.\n\nVPCS is free software, distributed under the terms of the \"BSD\" licence.\nSource code and license can be found at vpcs.sf.net.\nFor more information, please visit wiki.freecode.com.cn.\nModified version supporting unetlab by unetlab team\n\nPress '?' to get help.\n\nVPCS>"
+      },
+      {
+        "cmd": "save",
+        "out": "save\nSaving startup configuration to startup.vpc\n.  done\n\nVPCS>"
+      },
+      {
+        "cmd": "show ip",
+        "out": "show ip\n\nNAME        : VPCS[1]\nIP/MASK     : 0.0.0.0/0\nGATEWAY     : 0.0.0.0\nDNS         : \nMAC         : 00:50:79:66:68:07\nLPORT       : 20000\nRHOST:PORT  : 127.0.0.1:30000\nMTU         : 1500\n\nVPCS>"
+      }
+    ]
+  },
+  "checks": {
+    "R1": [
+      {
+        "cmd": "show ip ospf neighbor",
+        "out": "show ip ospf neighbor\n\nNeighbor ID     Pri   State           Dead Time   Address         Interface\n2.2.2.2           0   FULL/  -        00:00:31    10.0.0.2        GigabitEthernet0/1\nR1#\nR1#"
+      },
+      {
+        "cmd": "show ip route ospf",
+        "out": "show ip route ospf\nCodes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area \n       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2\n       E1 - OSPF external type 1, E2 - OSPF external type 2\n       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2\n       ia - IS-IS inter area, * - candidate default, U - per-user static route\n       o - ODR, P - periodic downloaded static route, H - NHRP, l - LISP\n       a - application route\n       + - replicated route, % - next hop override, p - overrides from PfR\n\nGateway of last resort is not set\n\nO     192.168.20.0/24 [110/2] via 10.0.0.2, 00:01:34, GigabitEthernet0/1\nR1#\nR1#"
+      },
+      {
+        "cmd": "ping 192.168.20.10 repeat 3",
+        "out": "ping 192.168.20.10 repeat 3\nType escape sequence to abort.\nSending 3, 100-byte ICMP Echos to 192.168.20.10, timeout is 2 seconds:\n!!!\nSuccess rate is 100 percent (3/3), round-trip min/avg/max = 2/2/3 ms\nR1#"
+      }
+    ],
+    "PC1": [
+      {
+        "cmd": "ip 192.168.10.10/24 192.168.10.254",
+        "out": "VPCS> ping 192.168.20.254\n\n84 bytes from 192.168.20.254 icmp_seq=1 ttl=254 time=3.814 ms\n84 bytes from 192.168.20.254 icmp_seq=2 ttl=254 time=3.969 ms\n84 bytes from 192.168.20.254 icmp_seq=3 ttl=254 time=3.244 ms\n84 bytes from 192.168.20.254 icmp_seq=4 ttl=254 time=3.897 ms\n84 bytes from 192.168.20.254 icmp_seq=5 ttl=254 time=3.018 ms\n\nVPCS> \nVPCS>"
+      },
+      {
+        "cmd": "ping 192.168.20.10",
+        "out": "ping 192.168.20.10\n\n84 bytes from 192.168.20.10 icmp_seq=1 ttl=62 time=4.824 ms\n84 bytes from 192.168.20.10 icmp_seq=2 ttl=62 time=4.311 ms\n84 bytes from 192.168.20.10 icmp_seq=3 ttl=62 time=3.853 ms\n84 bytes from 192.168.20.10 icmp_seq=4 ttl=62 time=3.362 ms\n84 bytes from 192.168.20.10 icmp_seq=5 ttl=62 time=3.904 ms\n\nVPCS>"
+      }
+    ],
+    "PC2": [
+      {
+        "cmd": "ip 192.168.20.10/24 192.168.20.254",
+        "out": "84 bytes from 192.168.20.254 icmp_seq=5 ttl=255 time=2.126 ms\n\nVPCS> \nVPCS>"
+      },
+      {
+        "cmd": "ping 192.168.10.10",
+        "out": "ping 192.168.10.10\n\n84 bytes from 192.168.10.10 icmp_seq=1 ttl=62 time=3.187 ms\n84 bytes from 192.168.10.10 icmp_seq=2 ttl=62 time=3.910 ms\n84 bytes from 192.168.10.10 icmp_seq=3 ttl=62 time=5.643 ms\n84 bytes from 192.168.10.10 icmp_seq=4 ttl=62 time=3.318 ms\n84 bytes from 192.168.10.10 icmp_seq=5 ttl=62 time=4.021 ms\n\nVPCS>"
+      }
+    ]
+  },
+  "success": true,
+  "criteria": {
+    "PC1_ping_PC2": true,
+    "PC2_ping_PC1": true,
+    "OSPF_FULL": true,
+    "R1_ospf_route": true
+  }
+}
