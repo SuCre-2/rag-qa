@@ -53,6 +53,10 @@ sources:
     vendor: general
     doc_type: 实验
     version: "课程实验"
+  - path: "D:/Desktop/RAG语料库/09-拓扑场景"
+    vendor: general
+    doc_type: 拓扑
+    version: "拓扑场景"
 
 # ---------------- 语料裁剪 ----------------
 # 开题报告的目标规模是 4000–8000 个片段。原始语料（含 RFC、英文教材全文）
@@ -179,8 +183,42 @@ generation:
   # 上下文预算（字符），超出则从低分片段开始截断
   max_context_chars: 12000
 
+# ---------------- 图片视觉理解（OCR + 拓扑/图表理解） ----------------
+vision:
+  enabled: true
+  # 复用 generation 的 DeepSeek API Key / base_url；模型支持文本+图片输入
+  model: "deepseek-chat"
+  temperature: 0.0
+  max_tokens: 720
+  short_prompt_file: "app/prompts/system_vision_short.txt"
+  short_max_side: 640
+  short_max_tokens: 280
+  concurrency: 6
+  timeout_s: 90
+  retries: 2
+  # 图片预处理：缩放到最长边 max_side 后以 JPEG 发送（拓扑/图示用高分辨率）
+  max_side: 1100
+  jpeg_quality: 80
+  # PDF 图片过滤（过滤小图标/装饰）
+  min_width: 160
+  min_height: 120
+  min_area: 40000
+  max_aspect: 8.0
+  # HTML 内容图片过滤
+  html_min_width: 160
+  html_min_height: 100
+  html_min_area: 24000
+  html_timeout_s: 8
+  process_html: true
+  # 缓存与图片留存
+  cache_dir: "data/vision_cache"
+  ocr_cache_dir: "data/ocr_cache"
+  image_dir: "data/figures"
+  prompt_file: "app/prompts/system_vision.txt"
+  skip_types: ["logo", "icon", "decor"]
+
 # ---------------- 评测 ----------------
 eval:
-  questions_file: "data/eval/questions.csv"
+  questions_file: "data/eval/questions_v2.csv"
   result_dir: "data/eval/results"
   concurrency: 4            # 评测并发题数（同题 RAG/直答也会并行）

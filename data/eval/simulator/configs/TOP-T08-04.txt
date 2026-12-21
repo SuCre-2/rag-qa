@@ -1,0 +1,11 @@
+# TOP-T08-04 T08
+# 题目：在 T08 中配置 VRRP：VLAN10 VIP 为 192.168.10.254，DSW1 主（优先级 120）、DSW2 备（优先级 100）；VLAN20 VIP 为 192.168.20.254，DSW2 主（优先级 120）、DSW1 备（优先级 100）；VRRP 组号与 VLAN ID 对应，且启用抢占。给出 Huawei 关键配置。
+# 约束：
+# - VRID 与 VLAN 号一致（10/20）
+# - DSW1 为 VLAN10 主、DSW2 为 VLAN20 主
+# - 优先级 120/100
+# - 物理接口地址用 .253/24
+
+# 参考命令/步骤（人工审核，非自动执行）：
+DSW1: interface Vlanif10; ip address 192.168.10.253 255.255.255.0; vrrp vrid 10 virtual-ip 192.168.10.254; vrrp vrid 10 priority 120; quit; interface Vlanif20; ip address 192.168.20.253 255.255.255.0; vrrp vrid 20 virtual-ip 192.168.20.254; vrrp vrid 20 priority 100
+DSW2: interface Vlanif10; ip address 192.168.10.252 255.255.255.0; vrrp vrid 10 virtual-ip 192.168.10.254; vrrp vrid 10 priority 100; quit; interface Vlanif20; ip address 192.168.20.252 255.255.255.0; vrrp vrid 20 virtual-ip 192.168.20.254; vrrp vrid 20 priority 120

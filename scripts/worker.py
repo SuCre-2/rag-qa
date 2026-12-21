@@ -24,6 +24,7 @@ from app.db import Document, Job, session_factory  # noqa: E402
 from app.parsers import parse_file               # noqa: E402
 from app.service import RAGService               # noqa: E402
 from app.textutil import tokenize                # noqa: E402
+from app.vision import process_file_figures      # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("worker")
@@ -77,10 +78,19 @@ def process_ingest(cfg, svc: RAGService, payload: dict):
     t0 = time.time()
     parsed = parse_file(path, cfg)
     chunks = chunk_document(parsed, cfg)
+    base_meta = {"source": stored_path, "file": filename, "vendor": vendor,
+                 "doc_type": doc_type, "version": version, "sha256": sha}
     for c in chunks:
-        c.meta.update({"source": stored_path, "file": filename, "vendor": vendor,
-                       "doc_type": doc_type, "version": version, "sha256": sha})
+        c.meta.update(base_meta)
     log.info("解析完成 %s：%d 块", filename, len(chunks))
+    if cfg.get_path("vision.enabled", True):
+        try:
+            fig_chunks = process_file_figures(path, base_meta, cfg)
+            if fig_chunks:
+                chunks.extend(fig_chunks)
+                log.info("图片 OCR/理解 %s：%d 块", filename, len(fig_chunks))
+        except Exception as e:
+            log.warning("图片 OCR/理解失败（跳过）：%s", e)
 
     with S() as s:
         doc = s.get(Document, doc_id)

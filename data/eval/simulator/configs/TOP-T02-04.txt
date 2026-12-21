@@ -1,0 +1,11 @@
+# TOP-T02-04 T02
+# 题目：在 T02 中完成 VLAN10/20 创建、SW2 两个接入口的 access 划分、SW1-SW2 两条 Trunk 允许 VLAN10/20，并指定 SW1 为 MSTP 主根桥、SW2 为备根桥。
+# 约束：
+# - SW2 GE0/0/3→VLAN10，GE0/0/4→VLAN20
+# - 两条 SW1-SW2 链路均为 Trunk 且允许 VLAN10/20
+# - SW1 主根、SW2 备根
+# - 接口名称按拓扑
+
+# 参考命令/步骤（人工审核，非自动执行）：
+SW1: system-view; sysname SW1; vlan batch 10 20; interface GigabitEthernet0/0/1; port link-type trunk; port trunk allow-pass vlan 10 20; quit; interface GigabitEthernet0/0/2; port link-type trunk; port trunk allow-pass vlan 10 20; quit; stp root primary
+SW2: system-view; sysname SW2; vlan batch 10 20; interface GigabitEthernet0/0/3; port link-type access; port default vlan 10; quit; interface GigabitEthernet0/0/4; port link-type access; port default vlan 20; quit; interface GigabitEthernet0/0/1; port link-type trunk; port trunk allow-pass vlan 10 20; quit; interface GigabitEthernet0/0/2; port link-type trunk; port trunk allow-pass vlan 10 20; quit; stp root secondary

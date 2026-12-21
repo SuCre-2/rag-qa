@@ -1,0 +1,24 @@
+# TOP-T12-04 T12
+# 题目：在 T12 中完成 R1 的单臂路由和 DHCP：创建 GE0/0/0.10/20 子接口，分别终结 VLAN10/20、配置网关 192.168.10.254/24 和 192.168.20.254/24，并为两个网段启用接口地址池 DHCP，DNS 服务器 192.168.10.200。给出 Huawei 关键配置。
+# 约束：
+# - 子接口终结对应 VLAN
+# - 网关地址 .254
+# - PC1/PC2 自动获取 IP
+# - DNS=192.168.10.200
+
+# 参考命令/步骤（人工审核，非自动执行）：
+system-view
+interface GigabitEthernet0/0/0.10
+ dot1q termination vid 10
+ ip address 192.168.10.254 255.255.255.0
+ arp broadcast enable
+ dhcp select interface
+ dhcp server dns-list 192.168.10.200
+quit
+interface GigabitEthernet0/0/0.20
+ dot1q termination vid 20
+ ip address 192.168.20.254 255.255.255.0
+ arp broadcast enable
+ dhcp select interface
+ dhcp server dns-list 192.168.10.200
+quit

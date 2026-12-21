@@ -1,0 +1,12 @@
+# TOP-T05-04 T05
+# 题目：在 T05 中配置 OSPF 单区域（area 0），要求四台路由器都参与，Router-ID 分别为 R1=1.1.1.1、R2=2.2.2.2、R3=3.3.3.3、R4=4.4.4.4，并宣告所有 LAN 与互联网段，使 PC1/PC2/PC3 互通。
+# 约束：
+# - 单区域 area 0
+# - Router-ID 指定
+# - 所有 LAN 与互联网段都要宣告
+
+# 参考命令/步骤（人工审核，非自动执行）：
+R1: ospf 1 router-id 1.1.1.1; area 0; network 192.168.10.0 0.0.0.255; network 10.0.12.0 0.0.0.3; network 10.0.13.0 0.0.0.3
+R2: ospf 1 router-id 2.2.2.2; area 0; network 10.0.12.0 0.0.0.3; network 10.0.24.0 0.0.0.3
+R3: ospf 1 router-id 3.3.3.3; area 0; network 192.168.20.0 0.0.0.255; network 10.0.13.0 0.0.0.3; network 10.0.34.0 0.0.0.3
+R4: ospf 1 router-id 4.4.4.4; area 0; network 192.168.30.0 0.0.0.255; network 10.0.24.0 0.0.0.3; network 10.0.34.0 0.0.0.3

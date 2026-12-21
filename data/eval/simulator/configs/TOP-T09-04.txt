@@ -1,0 +1,10 @@
+# TOP-T09-04 T09
+# 题目：在 T09 中为双出口配置默认路由备份：R1 为主出口、R2 为备用出口；核心 DSW1/DSW2 通过 OSPF 学习默认路由，要求 R1 正常时内网流量走 R1，R1 不可达时自动走 R2。请说明关键 H3C 配置思路并给出命令要点。
+# 约束：
+# - R1 为主、R2 为备
+# - 使用 OSPF 发布默认路由
+# - 备用优先级更低
+# - 不能引入大量静态明细路由
+
+# 参考命令/步骤（人工审核，非自动执行）：
+在 R1 上配置去往 ISP1 的默认路由并 `default-route-advertise always`（或按实际 next-hop 条件发布），在 R2 上配置默认路由并设置更高 preference（如 OSPF 引入默认路由时降低优先级）或用 `default-route-advertise` 配合路由策略让 DSW 侧优选 R1；核心 DSW1/DSW2 通过 OSPF 学到默认路由，R1 失效时 R2 的默认路由仍可用。关键命令：R1: ip route-static 0.0.0.0 0 203.0.113.1; ospf 1; default-route-advertise always; R2: ip route-static 0.0.0.0 0 198.51.100.1; ospf 1; default-route-advertise always cost 100（示例公网下一跳按实际替换）。

@@ -1,0 +1,23 @@
+# TOP-T01-04 T01
+# 题目：在拓扑 T01 中，按地址规划把 PC1/PC2/PC3 分别划入 VLAN10/20/30，并创建对应 VLAN，为后续网关配置做准备；要求端口为 access 模式，不允许把三个部门放到同一 VLAN。
+# 约束：
+# - VLAN ID 使用 10/20/30
+# - GE0/0/1→VLAN10、GE0/0/2→VLAN20、GE0/0/3→VLAN30
+# - 使用 access 模式
+
+# 参考命令/步骤（人工审核，非自动执行）：
+system-view
+sysname SW1
+vlan batch 10 20 30
+interface GigabitEthernet0/0/1
+ port link-type access
+ port default vlan 10
+quit
+interface GigabitEthernet0/0/2
+ port link-type access
+ port default vlan 20
+quit
+interface GigabitEthernet0/0/3
+ port link-type access
+ port default vlan 30
+quit

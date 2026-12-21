@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UNICODE" ?>
+<topo version="1.3.00.200T">
+    <devices>
+        <dev id="5B8442E5-12FA-4613-A4D2-5D7E0028013B" name="R1" poe="0" model="AR2220" settings="" system_mac="00-E0-FC-06-00-01" com_port="2000" bootmode="0" cx="140.000000" cy="120.000000" edit_left="167" edit_top="174">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="1" />
+                <interface sztype="Ethernet" interfacename="GE" count="2" />
+            </slot>
+        </dev>
+        <dev id="4968F15C-3DA4-4E6C-A533-16C7C147265D" name="R2" poe="0" model="AR2220" settings="" system_mac="00-E0-FC-06-01-01" com_port="2001" bootmode="0" cx="400.000000" cy="120.000000" edit_left="427" edit_top="174">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="1" />
+                <interface sztype="Ethernet" interfacename="GE" count="2" />
+            </slot>
+        </dev>
+        <dev id="5965DD28-BC4A-4B67-9691-6614A6D6DE36" name="R3" poe="0" model="AR2220" settings="" system_mac="00-E0-FC-06-02-01" com_port="2002" bootmode="0" cx="660.000000" cy="120.000000" edit_left="687" edit_top="174">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="1" />
+                <interface sztype="Ethernet" interfacename="GE" count="2" />
+            </slot>
+        </dev>
+        <dev id="AFE8F6FE-242F-4124-AA38-89512CA69F71" name="SW1" poe="0" model="S3700" settings="" system_mac="00-E0-FC-06-03-01" com_port="2003" bootmode="0" cx="920.000000" cy="120.000000" edit_left="947" edit_top="174">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="Ethernet" count="22" />
+                <interface sztype="Ethernet" interfacename="GE" count="2" />
+            </slot>
+        </dev>
+        <dev id="BE1FA8A8-8328-45BD-B835-F08FFC99E488" name="SW2" poe="0" model="S3700" settings="" system_mac="00-E0-FC-06-04-01" com_port="2004" bootmode="0" cx="140.000000" cy="340.000000" edit_left="167" edit_top="394">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="Ethernet" count="22" />
+                <interface sztype="Ethernet" interfacename="GE" count="2" />
+            </slot>
+        </dev>
+        <dev id="DA8F12DC-F218-4531-AC63-8EC4FA7C56DF" name="SW3" poe="0" model="S3700" settings="" system_mac="00-E0-FC-06-05-01" com_port="2005" bootmode="0" cx="400.000000" cy="340.000000" edit_left="427" edit_top="394">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="Ethernet" count="22" />
+                <interface sztype="Ethernet" interfacename="GE" count="2" />
+            </slot>
+        </dev>
+        <dev id="C6D5E1D1-24FF-45D2-9EAD-3D9D6F36B159" name="PC1" model="PC" settings="" system_mac="00-E0-FC-00-01-00" com_port="0" bootmode="0" cx="660.000000" cy="340.000000" edit_left="687" edit_top="394">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="1" />
+            </slot>
+        </dev>
+        <dev id="07B1FC49-DAA8-460D-8900-30BB7F86054C" name="PC2" model="PC" settings="" system_mac="00-E0-FC-00-02-00" com_port="0" bootmode="0" cx="920.000000" cy="340.000000" edit_left="947" edit_top="394">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="1" />
+            </slot>
+        </dev>
+        <dev id="48204BB8-FC9B-4837-93ED-BD3EAFC220BB" name="PC3" model="PC" settings="" system_mac="00-E0-FC-00-03-00" com_port="0" bootmode="0" cx="140.000000" cy="560.000000" edit_left="167" edit_top="614">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="1" />
+            </slot>
+        </dev>
+        <dev id="ACABABCF-A273-49A1-AB87-ECDEE5998EDA" name="PC4" model="PC" settings="" system_mac="00-E0-FC-00-04-00" com_port="0" bootmode="0" cx="400.000000" cy="560.000000" edit_left="427" edit_top="614">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="1" />
+            </slot>
+        </dev>
+        <dev id="B7943187-1AB6-4EB2-9B38-7ABD810A329B" name="PC5" model="PC" settings="" system_mac="00-E0-FC-00-05-00" com_port="0" bootmode="0" cx="660.000000" cy="560.000000" edit_left="687" edit_top="614">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="1" />
+            </slot>
+        </dev>
+    </devices>
+    <lines>
+        <line srcDeviceID="PC1" destDeviceID="SW1">
+            <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="790.000000" srcBoundRect_Y="230.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="790.000000" tarBoundRect_Y="230.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+        <line srcDeviceID="PC2" destDeviceID="SW1">
+            <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="920.000000" srcBoundRect_Y="230.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="1" tarBoundRectIsMoved="0" tarBoundRect_X="920.000000" tarBoundRect_Y="230.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+        <line srcDeviceID="SW1" destDeviceID="R1">
+            <interfacePair lineName="Copper" srcIndex="23" srcBoundRectIsMoved="0" srcBoundRect_X="530.000000" srcBoundRect_Y="120.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="1" tarBoundRectIsMoved="0" tarBoundRect_X="530.000000" tarBoundRect_Y="120.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+        <line srcDeviceID="R1" destDeviceID="R2">
+            <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="270.000000" srcBoundRect_Y="120.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="270.000000" tarBoundRect_Y="120.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+        <line srcDeviceID="R2" destDeviceID="R3">
+            <interfacePair lineName="Copper" srcIndex="1" srcBoundRectIsMoved="0" srcBoundRect_X="530.000000" srcBoundRect_Y="120.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="530.000000" tarBoundRect_Y="120.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+        <line srcDeviceID="PC3" destDeviceID="SW2">
+            <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="140.000000" srcBoundRect_Y="450.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="140.000000" tarBoundRect_Y="450.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+        <line srcDeviceID="SW2" destDeviceID="R2">
+            <interfacePair lineName="Copper" srcIndex="23" srcBoundRectIsMoved="0" srcBoundRect_X="270.000000" srcBoundRect_Y="230.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="2" tarBoundRectIsMoved="0" tarBoundRect_X="270.000000" tarBoundRect_Y="230.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+        <line srcDeviceID="PC4" destDeviceID="SW3">
+            <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="400.000000" srcBoundRect_Y="450.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="400.000000" tarBoundRect_Y="450.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+        <line srcDeviceID="PC5" destDeviceID="SW3">
+            <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="530.000000" srcBoundRect_Y="450.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="1" tarBoundRectIsMoved="0" tarBoundRect_X="530.000000" tarBoundRect_Y="450.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+        <line srcDeviceID="SW3" destDeviceID="R3">
+            <interfacePair lineName="Copper" srcIndex="23" srcBoundRectIsMoved="0" srcBoundRect_X="530.000000" srcBoundRect_Y="230.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="1" tarBoundRectIsMoved="0" tarBoundRect_X="530.000000" tarBoundRect_Y="230.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+    </lines>
+    <shapes>
+    </shapes>
+    <txttips>
+    </txttips>
+</topo>

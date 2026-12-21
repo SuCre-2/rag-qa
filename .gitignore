@@ -7,8 +7,12 @@
 models/
 data/index/
 data/server.log
+data/vision*.log
 data/loadtest_result.json
 data/eval/results/
+data/figures/
+data/vision_cache/
+data/ocr_cache/
 
 # Python 缓存与虚拟环境
 __pycache__/

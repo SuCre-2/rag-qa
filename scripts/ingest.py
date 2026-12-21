@@ -22,6 +22,7 @@ from app.chunker import chunk_document          # noqa: E402
 from app.config import load_config              # noqa: E402
 from app.parsers import parse_file              # noqa: E402
 from app.textutil import guess_doc_type, guess_vendor, tokenize  # noqa: E402
+from app.vision import process_file_figures      # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("ingest")
@@ -139,6 +140,20 @@ def main():
             sha = sha256_of(fp)
             for c in chunks:
                 c.meta["sha256"] = sha
+            # 图片 OCR + 拓扑/图示视觉理解（全部格式；失败不影响文本入库）
+            if cfg.get_path("vision.enabled", True):
+                try:
+                    base_meta = {
+                        "source": rel, "file": fp.name, "vendor": vendor,
+                        "doc_type": dtype, "version": str(src.get("version", "unknown")),
+                        "sha256": sha,
+                    }
+                    fig_chunks = process_file_figures(fp, base_meta, cfg)
+                    if fig_chunks:
+                        chunks.extend(fig_chunks)
+                        logger.info("  %s 图片片段 %d 个", fp.name, len(fig_chunks))
+                except Exception as e:
+                    logger.warning("  %s 图片理解失败（跳过）：%s", fp.name, e)
             # documents 记录（存在则更新）
             from app.db import Document as _Doc
             with svc.vectors.S() as db:

@@ -189,16 +189,27 @@ class HybridRetriever:
         if qclean:
             for it in items:
                 fname = self._clean_title(str(it.get("meta", {}).get("file", "")))
-                if len(fname) >= 8 and fname in qclean:
+                if self._title_mentioned(fname, qclean):
                     it["rrf"] *= 2.0
         items.sort(key=lambda x: x["rrf"], reverse=True)
         for it in items:
             it["sources"] = sorted(it["sources"])
         return items[: (top_k or self.final_top_k)]
 
+    @staticmethod
+    def _title_mentioned(fclean: str, qclean: str) -> bool:
+        if not fclean or not qclean:
+            return False
+        if len(fclean) >= 8 and fclean in qclean:
+            return True
+        # 拓扑场景卡片用 T01/T02... 这种短编号作为文件名
+        if re.fullmatch(r"t\d{2}", fclean) and fclean in qclean:
+            return True
+        return False
+
     # -- 对外 ------------------------------------------------------------
     def _match_title_files(self, query: str) -> list[str]:
-        """找出问题里用《文件名》点名的资料（文件名与问题文本精确匹配）。"""
+        """找出问题里点名的资料（书名/长文件名，或 T01 这类拓扑卡片编号）。"""
         qclean = self._clean_title(query)
         if not qclean:
             return []
@@ -215,7 +226,7 @@ class HybridRetriever:
         matched: list[str] = []
         for fn in self._title_cache_files:
             fclean = self._clean_title(fn)
-            if len(fclean) >= 8 and fclean in qclean:
+            if self._title_mentioned(fclean, qclean):
                 matched.append(fn)
         return matched
 

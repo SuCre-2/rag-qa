@@ -1,0 +1,16 @@
+# TOP-T03-04 T03
+# 题目：在 T03 中补齐 SW1 的 VLAN20 网关，并确保 PC1 与 PC2 能通过 SW1 三层互通。给出 SW1 上关键配置（H3C Comware 语法）。
+# 约束：
+# - 网关地址 192.168.20.254/24
+# - VLAN20 接口必须创建
+# - 只改 SW1
+
+# 参考命令/步骤（人工审核，非自动执行）：
+system-view
+sysname SW1
+vlan 20
+quit
+interface Vlan-interface20
+ ip address 192.168.20.254 255.255.255.0
+quit
+save force

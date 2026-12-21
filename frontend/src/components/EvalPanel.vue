@@ -5,7 +5,10 @@ import { useEval } from '../composables/useEval'
 const { state, start, stop } = useEval()
 
 const overall = computed(() => state.summary?.overall?.['总体'] || null)
-const bankText = { all: '全部题库随机抽题（120 题）', scenario: '场景题库', base: '基础题库' }
+const bankText = { base: '知识问答题库（60 题）', topology: '拓扑场景题库（60 题）' }
+const isTopo = computed(() => state.summary?.bank === 'topology')
+const goalLabel = computed(() => isTopo.value ? '场景目标达成率' : '完全正确率')
+const covLabel = computed(() => isTopo.value ? '约束满足率' : '要点覆盖率')
 
 function pct(x) { return Math.round((x || 0) * 100) + '%' }
 function signed(x) { return x > 0 ? '+' + x : String(x || 0) }
@@ -35,7 +38,7 @@ function missTitle(it) {
   <div class="eval-page">
     <div class="panel-head">
       <h2>题库评测</h2>
-      <span class="sub">同一道题分别用 RAG 与直答（不联网）回答，自动对照打分</span>
+      <span class="sub">同一道题分别用 RAG 与直答（不联网）回答，按要点/约束自动对照打分</span>
       <span class="spacer"></span>
     </div>
 
@@ -43,9 +46,8 @@ function missTitle(it) {
       <div class="controls">
         <label>题库
           <select v-model="state.bank" :disabled="state.running">
-            <option value="all">全部题库 · 随机抽题（120 题）</option>
-            <option value="scenario">场景题库（60 题）</option>
-            <option value="base">基础题库（60 题）</option>
+            <option value="base">知识问答 · 60 题</option>
+            <option value="topology">拓扑场景 · 60 题</option>
           </select>
         </label>
         <label>题目数量
@@ -75,7 +77,7 @@ function missTitle(it) {
           </div>
           <div class="ring-row">
             <div class="ring-block">
-              <div class="ring-title">完全正确率 <span class="delta">{{ pp(overall['RAG 全中率'], overall['直答 全中率']) }}</span></div>
+              <div class="ring-title">{{ goalLabel }} <span class="delta">{{ pp(overall['RAG 全中率'], overall['直答 全中率']) }}</span></div>
               <div class="rings-pair">
                 <div class="ring-unit">
                   <div class="ring" :style="ringStyle(overall['RAG 全中率'], 'var(--accent)')">
@@ -92,7 +94,7 @@ function missTitle(it) {
               </div>
             </div>
             <div class="ring-block">
-              <div class="ring-title">要点覆盖率 <span class="delta">{{ pp(overall['RAG 覆盖率'], overall['直答 覆盖率']) }}</span></div>
+              <div class="ring-title">{{ covLabel }} <span class="delta">{{ pp(overall['RAG 覆盖率'], overall['直答 覆盖率']) }}</span></div>
               <div class="rings-pair">
                 <div class="ring-unit">
                   <div class="ring" :style="ringStyle(overall['RAG 覆盖率'], 'var(--accent)')">

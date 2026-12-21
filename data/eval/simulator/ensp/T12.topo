@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UNICODE" ?>
+<topo version="1.3.00.200T">
+    <devices>
+        <dev id="82C6A36D-5466-431C-A5EE-D704D218B1CC" name="R1" poe="0" model="AR2220" settings="" system_mac="00-E0-FC-12-00-01" com_port="2000" bootmode="0" cx="140.000000" cy="120.000000" edit_left="167" edit_top="174">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="1" />
+                <interface sztype="Ethernet" interfacename="GE" count="2" />
+            </slot>
+        </dev>
+        <dev id="A98E14CE-F451-4F58-ABFD-58668DCF5FEF" name="SW1" poe="0" model="S5700" settings="" system_mac="00-E0-FC-12-01-01" com_port="2001" bootmode="0" cx="400.000000" cy="120.000000" edit_left="427" edit_top="174">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="24" />
+            </slot>
+        </dev>
+        <dev id="8A4FF1A4-A0B9-458C-9964-1AD910CE9E2F" name="PC1" model="PC" settings="" system_mac="00-E0-FC-00-01-00" com_port="0" bootmode="0" cx="660.000000" cy="120.000000" edit_left="687" edit_top="174">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="1" />
+            </slot>
+        </dev>
+        <dev id="96B34027-FBA9-45B6-9408-98A57D26C313" name="PC2" model="PC" settings="" system_mac="00-E0-FC-00-02-00" com_port="0" bootmode="0" cx="920.000000" cy="120.000000" edit_left="947" edit_top="174">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="1" />
+            </slot>
+        </dev>
+        <dev id="8D58FEA9-9836-4CF6-AF76-37E04CB28A5C" name="SRV" model="Server" settings="" system_mac="00-E0-FC-00-03-00" com_port="0" bootmode="0" cx="140.000000" cy="340.000000" edit_left="167" edit_top="394">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="Ethernet" count="1" />
+            </slot>
+        </dev>
+    </devices>
+    <lines>
+        <line srcDeviceID="R1" destDeviceID="SW1">
+            <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="270.000000" srcBoundRect_Y="120.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="270.000000" tarBoundRect_Y="120.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+        <line srcDeviceID="PC1" destDeviceID="SW1">
+            <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="530.000000" srcBoundRect_Y="120.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="1" tarBoundRectIsMoved="0" tarBoundRect_X="530.000000" tarBoundRect_Y="120.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+        <line srcDeviceID="PC2" destDeviceID="SW1">
+            <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="660.000000" srcBoundRect_Y="120.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="2" tarBoundRectIsMoved="0" tarBoundRect_X="660.000000" tarBoundRect_Y="120.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+        <line srcDeviceID="SRV" destDeviceID="SW1">
+            <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="270.000000" srcBoundRect_Y="230.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="3" tarBoundRectIsMoved="0" tarBoundRect_X="270.000000" tarBoundRect_Y="230.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+    </lines>
+    <shapes>
+    </shapes>
+    <txttips>
+    </txttips>
+</topo>

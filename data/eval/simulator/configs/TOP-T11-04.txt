@@ -1,0 +1,10 @@
+# TOP-T11-04 T11
+# 题目：在 T11 中用 OSPF area 0 使总部与分支 LAN 互通：要求 R1、R2 都运行 OSPF，宣告 LAN 和 WAN 网段，不配置静态明细路由。给出 Cisco 关键配置。
+# 约束：
+# - 单区域 area 0
+# - R1、R2 都运行 OSPF
+# - 宣告 LAN 和 WAN 网段
+
+# 参考命令/步骤（人工审核，非自动执行）：
+R1: router ospf 1; network 192.168.10.0 0.0.0.255 area 0; network 10.0.0.0 0.0.0.3 area 0
+R2: router ospf 1; network 192.168.20.0 0.0.0.255 area 0; network 10.0.0.0 0.0.0.3 area 0

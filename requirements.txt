@@ -23,3 +23,6 @@ python-multipart>=0.0.9
 # PyPI 的 torch 是 CPU 版；要用 GPU（BGE-M3 嵌入快 50 倍）按下面命令装 CUDA 版：
 #   pip install torch --index-url https://download.pytorch.org/whl/cu126
 torch>=2.2
+Pillow>=10
+requests>=2.31
+# 图片 OCR 使用 Windows 内置 OCR（PowerShell + WinRT，无需额外模型）；拓扑/图示视觉理解复用 DeepSeek 多模态接口

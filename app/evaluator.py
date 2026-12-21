@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import csv
+import json
 import random
 import re
 import time
@@ -22,7 +23,7 @@ from pathlib import Path
 from .config import Config
 
 QFILE = "data/eval/questions_v2.csv"
-QSCENARIO = "data/eval/questions_scenario.csv"
+QTOPO = "data/eval/topology_scenarios.json"
 
 
 def _norm(s: str) -> str:
@@ -60,13 +61,27 @@ def score_answer(answer: str, keys: list[str]) -> tuple[float, bool]:
 
 
 def load_questions(cfg: Config, bank: str = "base") -> list[dict]:
-    if bank in ("all", "mixed", "random"):
+    """加载题库：base=知识问答 60 题；topology=拓扑场景 60 题（约束点自动判分 + 人工评审表）。"""
+    if bank == "topology":
+        data = json.loads(cfg.resolve(QTOPO).read_text(encoding="utf-8"))
         rows: list[dict] = []
-        for name in (QFILE, QSCENARIO):
-            with open(cfg.resolve(name), encoding="utf-8-sig") as f:
-                rows.extend(csv.DictReader(f))
+        for it in data.get("items", []):
+            groups = []
+            for rp in it.get("required_points", []):
+                alts = [str(x).strip() for x in rp.get("alternatives", []) if str(x).strip()]
+                if alts:
+                    groups.append("|".join(alts))
+            rows.append({
+                "id": it.get("id", ""),
+                "type": it.get("type", ""),
+                "class": it.get("topology_id", ""),
+                "question": it.get("question", ""),
+                "gold_answer": it.get("gold_answer", ""),
+                "must_have": ";".join(groups),
+                "gold_file": f"{it.get('topology_id', '')}.md",
+            })
         return rows
-    path = cfg.resolve(QSCENARIO if bank == "scenario" else QFILE)
+    path = cfg.resolve(QFILE)
     with open(path, encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
 
@@ -114,6 +129,10 @@ def _summarize(items: list[dict], key: str | None = None) -> dict:
             "直答 全中": sum(1 for x in arr if x["direct_all"]),
             "RAG 全中率": round(sum(1 for x in arr if x["rag_all"]) / n, 3),
             "直答 全中率": round(sum(1 for x in arr if x["direct_all"]) / n, 3),
+            "目标达成率": round(sum(1 for x in arr if x["rag_all"]) / n, 3),
+            "直答目标达成率": round(sum(1 for x in arr if x["direct_all"]) / n, 3),
+            "约束满足率": round(rag_hit / points, 3) if points else 0.0,
+            "直答约束满足率": round(dir_hit / points, 3) if points else 0.0,
             "要点总数": points,
             "RAG 要点命中": rag_hit,
             "直答 要点命中": dir_hit,

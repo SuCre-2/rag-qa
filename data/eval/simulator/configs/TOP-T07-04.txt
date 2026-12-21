@@ -1,0 +1,12 @@
+# TOP-T07-04 T07
+# 题目：在 T07 中完成两项配置：① R2 与 ISP 串口使用 PPP 封装并启用 CHAP 认证（用户名 R2、密码 cisco123，两端一致）；② R1 对 192.168.10.0/24 做 NAT 地址复用（PAT）从 S0/0/0 出口，使 PC11 能访问 SRV；假定 R1 已配置默认路由。给出 Cisco 关键命令。
+# 约束：
+# - CHAP 用户名 R2 密码 cisco123
+# - NAT 使用 ACL 匹配 192.168.10.0/24
+# - NAT inside/outside 接口方向正确
+# - 复用出口 S0/0/0 地址
+
+# 参考命令/步骤（人工审核，非自动执行）：
+R2: interface Serial0/0/0; encapsulation ppp; ppp authentication chap; exit; username R2 password cisco123
+ISP: username R2 password cisco123; interface Serial0/0/1; encapsulation ppp; ppp authentication chap
+R1: interface G0/0; ip nat inside; exit; interface S0/0/0; ip nat outside; exit; access-list 1 permit 192.168.10.0 0.0.0.255; ip nat inside source list 1 interface Serial0/0/0 overload

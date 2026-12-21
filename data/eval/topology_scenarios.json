@@ -1,0 +1,4173 @@
+{
+  "version": 1,
+  "name": "拓扑场景题库（60题）",
+  "description": "12 个拓扑 × 5 类场景（拓扑关系理解/连通性分析/冗余场景分析/多条件综合判断/不完整条件识别）",
+  "weights": {
+    "拓扑理解": 20,
+    "参数正确性": 25,
+    "目标达成": 40,
+    "解释与依据": 15
+  },
+  "scoring_rules": {
+    "hard_gate": "必要约束未满足或目标未达成时标记为“目标未达成”，加权分仅作辅助展示",
+    "goal_achieved": "全部 required_points 命中且未触发 forbidden 规则",
+    "constraint_rate": "命中的 required_points 组数 / 全部 required_points 组数",
+    "weighted_score": "0.20*拓扑理解 + 0.25*参数正确性 + 0.40*目标达成 + 0.15*解释与依据，需结合人工评审",
+    "order_rule": "命令顺序按 command_dependencies 的依赖关系判定，满足依赖的等价顺序均算正确"
+  },
+  "items": [
+    {
+      "id": "TOP-T01-01",
+      "type": "拓扑关系理解",
+      "topology_id": "T01",
+      "topology_title": "单交换机多 VLAN 办公网",
+      "vendor": "Huawei",
+      "title": "T01 拓扑关系理解",
+      "question": "在拓扑 T01（单交换机多 VLAN 办公网）中，从 PC1 到 PC3 的数据流按物理链路依次经过哪些设备和接口？\n初始状态：拓扑链路均 up。\n目标：写出 PC1 到 PC3 的物理路径。\n约束：按链路顺序写出设备；写出接口。",
+      "device_conditions": "Huawei；单交换机多 VLAN 办公网",
+      "initial_state": "拓扑链路均 up。",
+      "goal": "写出 PC1 到 PC3 的物理路径。",
+      "constraints": [
+        "按链路顺序写出设备",
+        "写出接口"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "起点正确",
+        "终点正确",
+        "经过设备 SW1",
+        "接口 eth0 或 GE0/0/1",
+        "接口 GE0/0/3 或 eth0"
+      ],
+      "gold_answer": "物理路径：PC1 → SW1 → PC3。涉及链路接口：PC1(eth0)—SW1(GE0/0/1)；SW1(GE0/0/3)—PC3(eth0)。",
+      "required_points": [
+        {
+          "point": "起点正确",
+          "alternatives": [
+            "PC1"
+          ],
+          "required": true
+        },
+        {
+          "point": "终点正确",
+          "alternatives": [
+            "PC3"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 SW1",
+          "alternatives": [
+            "SW1"
+          ],
+          "required": true
+        },
+        {
+          "point": "接口 eth0 或 GE0/0/1",
+          "alternatives": [
+            "eth0",
+            "GE0/0/1"
+          ],
+          "required": true
+        },
+        {
+          "point": "接口 GE0/0/3 或 eth0",
+          "alternatives": [
+            "GE0/0/3",
+            "eth0"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T01.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T01-02",
+      "type": "连通性分析",
+      "topology_id": "T01",
+      "topology_title": "单交换机多 VLAN 办公网",
+      "vendor": "Huawei",
+      "title": "T01 连通性分析",
+      "question": "在拓扑 T01 的初始状态下，PC1 执行 ping 192.168.20.10（PC2），能否通？请说明原因以及需要补齐哪些三层配置。\n初始状态：同 T01 初始状态：所有端口在 VLAN1，VLAN10/20 及其网关均未创建。\n目标：判断 PC1 到 PC2 的连通性并定位缺失条件。\n约束：只依据 T01 拓扑和初始状态判断；必须区分二层隔离与三层网关两个原因。",
+      "device_conditions": "Huawei；单交换机多 VLAN 办公网",
+      "initial_state": "同 T01 初始状态：所有端口在 VLAN1，VLAN10/20 及其网关均未创建。",
+      "goal": "判断 PC1 到 PC2 的连通性并定位缺失条件。",
+      "constraints": [
+        "只依据 T01 拓扑和初始状态判断",
+        "必须区分二层隔离与三层网关两个原因"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "不能通",
+        "不同 VLAN/广播域隔离",
+        "缺少 VLANIF 网关"
+      ],
+      "gold_answer": "不能通。原因有两层：一是 PC1/PC2 被规划到不同 VLAN，当前端口都在 VLAN1，隔离关系尚未正确建立；即使划分了 VLAN10/VLAN20，二层广播域仍然隔离，必须由 SW1 创建 VLANIF10（192.168.10.254/24）和 VLANIF20（192.168.20.254/24）承担三层网关并开启三层转发，PC 的网关才可达。",
+      "required_points": [
+        {
+          "point": "不能通",
+          "alternatives": [
+            "不能通",
+            "不通",
+            "无法通信",
+            "ping 不通"
+          ],
+          "required": true
+        },
+        {
+          "point": "不同 VLAN/广播域隔离",
+          "alternatives": [
+            "不同 VLAN",
+            "VLAN 隔离",
+            "广播域隔离",
+            "VLAN10",
+            "VLAN20"
+          ],
+          "required": true
+        },
+        {
+          "point": "缺少 VLANIF 网关",
+          "alternatives": [
+            "VLANIF10",
+            "VLANIF20",
+            "三层网关",
+            "网关未配置"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T01.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T01-03",
+      "type": "冗余场景分析",
+      "topology_id": "T01",
+      "topology_title": "单交换机多 VLAN 办公网",
+      "vendor": "Huawei",
+      "title": "T01 冗余场景分析",
+      "question": "拓扑 T01 完成 VLAN 与网关配置后，若 SW1 的 GE0/0/2 因光纤损坏 down 掉，会影响哪些终端？如果要避免 SW1 成为单点，应如何改造？\n初始状态：VLAN10/20/30 与 VLANIF 网关已正确配置，PC2 接在 SW1 GE0/0/2。\n目标：分析接入端口故障影响并给出冗余改造建议。\n约束：说明故障影响的终端范围；指出单点风险；给出至少一种冗余方案。",
+      "device_conditions": "Huawei；单交换机多 VLAN 办公网",
+      "initial_state": "VLAN10/20/30 与 VLANIF 网关已正确配置，PC2 接在 SW1 GE0/0/2。",
+      "goal": "分析接入端口故障影响并给出冗余改造建议。",
+      "constraints": [
+        "说明故障影响的终端范围",
+        "指出单点风险",
+        "给出至少一种冗余方案"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "只影响 PC2",
+        "不影响其他 PC",
+        "单点",
+        "冗余方案"
+      ],
+      "gold_answer": "只会影响接在 GE0/0/2 下的 PC2（VLAN20 业务中断）；PC1、PC3 的 VLAN 和网关不受影响。SW1 本身同时承担所有 VLAN 的网关，是单点故障；改造建议：增加第二台汇聚/核心交换机并做双链路、VLAN Trunk 与 VRRP 网关冗余，接入交换机双归到两台核心，或至少为关键业务提供备用链路。",
+      "required_points": [
+        {
+          "point": "只影响 PC2",
+          "alternatives": [
+            "PC2",
+            "GE0/0/2",
+            "VLAN20"
+          ],
+          "required": true
+        },
+        {
+          "point": "不影响其他 PC",
+          "alternatives": [
+            "PC1",
+            "PC3",
+            "其他 VLAN",
+            "不受影响"
+          ],
+          "required": true
+        },
+        {
+          "point": "单点",
+          "alternatives": [
+            "单点",
+            "单台交换机"
+          ],
+          "required": true
+        },
+        {
+          "point": "冗余方案",
+          "alternatives": [
+            "VRRP",
+            "双核心",
+            "双归属",
+            "备用链路",
+            "堆叠"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T01.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T01-04",
+      "type": "多条件综合判断",
+      "topology_id": "T01",
+      "topology_title": "单交换机多 VLAN 办公网",
+      "vendor": "Huawei",
+      "title": "T01 多条件综合判断",
+      "question": "在拓扑 T01 中，按地址规划把 PC1/PC2/PC3 分别划入 VLAN10/20/30，并创建对应 VLAN，为后续网关配置做准备；要求端口为 access 模式，不允许把三个部门放到同一 VLAN。\n初始状态：同 T01 初始状态，SW1 为空配置。\n目标：完成 VLAN10/20/30 创建和三个接入口的 access VLAN 划分。\n约束：VLAN ID 使用 10/20/30；GE0/0/1→VLAN10、GE0/0/2→VLAN20、GE0/0/3→VLAN30；使用 access 模式。",
+      "device_conditions": "Huawei；单交换机多 VLAN 办公网",
+      "initial_state": "同 T01 初始状态，SW1 为空配置。",
+      "goal": "完成 VLAN10/20/30 创建和三个接入口的 access VLAN 划分。",
+      "constraints": [
+        "VLAN ID 使用 10/20/30",
+        "GE0/0/1→VLAN10、GE0/0/2→VLAN20、GE0/0/3→VLAN30",
+        "使用 access 模式"
+      ],
+      "allowed_variants": [
+        "逐条 vlan 10/vlan 20/vlan 30 创建与 vlan batch 等价",
+        "接口视图下可使用 `port link-type access` + `port default vlan X` 分开配置"
+      ],
+      "acceptance_criteria": [
+        "创建 VLAN10/20/30",
+        "GE0/0/1 access VLAN10",
+        "GE0/0/2 access VLAN20",
+        "GE0/0/3 access VLAN30"
+      ],
+      "gold_answer": "system-view\nsysname SW1\nvlan batch 10 20 30\ninterface GigabitEthernet0/0/1\n port link-type access\n port default vlan 10\nquit\ninterface GigabitEthernet0/0/2\n port link-type access\n port default vlan 20\nquit\ninterface GigabitEthernet0/0/3\n port link-type access\n port default vlan 30\nquit",
+      "required_points": [
+        {
+          "point": "创建 VLAN10/20/30",
+          "alternatives": [
+            "vlan batch 10 20 30",
+            "vlan batch",
+            "vlan 10",
+            "vlan 20",
+            "vlan 30"
+          ],
+          "required": true
+        },
+        {
+          "point": "GE0/0/1 access VLAN10",
+          "alternatives": [
+            "port default vlan 10",
+            "port link-type access"
+          ],
+          "required": true
+        },
+        {
+          "point": "GE0/0/2 access VLAN20",
+          "alternatives": [
+            "port default vlan 20"
+          ],
+          "required": true
+        },
+        {
+          "point": "GE0/0/3 access VLAN30",
+          "alternatives": [
+            "port default vlan 30"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [
+        {
+          "before": "创建 VLAN10/20/30",
+          "after": "端口 access VLAN 划分"
+        },
+        {
+          "before": "端口 link-type access",
+          "after": "port default vlan"
+        }
+      ],
+      "forbidden": [],
+      "source": "09-拓扑场景/T01.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T01-05",
+      "type": "不完整条件识别",
+      "topology_id": "T01",
+      "topology_title": "单交换机多 VLAN 办公网",
+      "vendor": "Huawei",
+      "title": "T01 不完整条件识别",
+      "question": "如果要在 T01 基础上进一步让 PC1、PC2、PC3 能通过网关互访（或限制互访），仅凭这张拓扑图目前还缺少哪些关键条件和决策？请列出至少 4 项。\n初始状态：T01 拓扑与地址规划见表，尚未配置任何网关与访问控制。\n目标：识别完成三层互通/隔离前缺失的规划信息。\n约束：至少列出 4 项缺失信息；区分地址规划与策略需求。",
+      "device_conditions": "Huawei；单交换机多 VLAN 办公网",
+      "initial_state": "T01 拓扑与地址规划见表，尚未配置任何网关与访问控制。",
+      "goal": "识别完成三层互通/隔离前缺失的规划信息。",
+      "constraints": [
+        "至少列出 4 项缺失信息",
+        "区分地址规划与策略需求"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "网关规划/由谁承担",
+        "VLAN 互访策略/ACL",
+        "地址分配方式",
+        "三层能力/默认路由"
+      ],
+      "gold_answer": "还缺少：① 各 VLAN 的网关地址和掩码规划（拓扑卡片给了候选 .254，但需确认由 SW1 还是外接路由器承担）；② 是否允许三个 VLAN 之间互访，若不允许需要 ACL/策略；③ 三层转发是否需要 DHCP 或有静态地址；④ SW1 型号/端口是否支持三层 VLANIF；⑤ 跨 VLAN 的安全策略、日志/审计要求；⑥ 是否需要默认路由上联出口。",
+      "required_points": [
+        {
+          "point": "网关规划/由谁承担",
+          "alternatives": [
+            "网关",
+            "VLANIF",
+            "掩码"
+          ],
+          "required": true
+        },
+        {
+          "point": "VLAN 互访策略/ACL",
+          "alternatives": [
+            "互访",
+            "ACL",
+            "隔离",
+            "策略"
+          ],
+          "required": true
+        },
+        {
+          "point": "地址分配方式",
+          "alternatives": [
+            "DHCP",
+            "静态地址",
+            "地址分配"
+          ],
+          "required": true
+        },
+        {
+          "point": "三层能力/默认路由",
+          "alternatives": [
+            "三层",
+            "默认路由",
+            "上联",
+            "型号"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T01.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T02-01",
+      "type": "拓扑关系理解",
+      "topology_id": "T02",
+      "topology_title": "双交换机 Trunk 与 STP 环路",
+      "vendor": "Huawei",
+      "title": "T02 拓扑关系理解",
+      "question": "在拓扑 T02（双交换机 Trunk 与 STP 环路）中，从 PC1 到 PC2 的数据流按物理链路依次经过哪些设备和接口？\n初始状态：拓扑链路均 up。\n目标：写出 PC1 到 PC2 的物理路径。\n约束：按链路顺序写出设备；写出接口。",
+      "device_conditions": "Huawei；双交换机 Trunk 与 STP 环路",
+      "initial_state": "拓扑链路均 up。",
+      "goal": "写出 PC1 到 PC2 的物理路径。",
+      "constraints": [
+        "按链路顺序写出设备",
+        "写出接口"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "起点正确",
+        "终点正确",
+        "经过设备 SW2",
+        "接口 eth0 或 GE0/0/3",
+        "接口 GE0/0/4 或 eth0"
+      ],
+      "gold_answer": "物理路径：PC1 → SW2 → PC2。涉及链路接口：PC1(eth0)—SW2(GE0/0/3)；SW2(GE0/0/4)—PC2(eth0)。",
+      "required_points": [
+        {
+          "point": "起点正确",
+          "alternatives": [
+            "PC1"
+          ],
+          "required": true
+        },
+        {
+          "point": "终点正确",
+          "alternatives": [
+            "PC2"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 SW2",
+          "alternatives": [
+            "SW2"
+          ],
+          "required": true
+        },
+        {
+          "point": "接口 eth0 或 GE0/0/3",
+          "alternatives": [
+            "eth0",
+            "GE0/0/3"
+          ],
+          "required": true
+        },
+        {
+          "point": "接口 GE0/0/4 或 eth0",
+          "alternatives": [
+            "GE0/0/4",
+            "eth0"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T02.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T02-02",
+      "type": "连通性分析",
+      "topology_id": "T02",
+      "topology_title": "双交换机 Trunk 与 STP 环路",
+      "vendor": "Huawei",
+      "title": "T02 连通性分析",
+      "question": "拓扑 T02 中，VLAN10/20 和 Trunk 已配置，但尚未配置任何网关。PC1 执行 ping 192.168.20.10（PC2）能否通？为什么？\n初始状态：同 T02 初始状态，PC 地址已按规划配置。\n目标：判断同交换机下跨 VLAN 主机的通信结果。\n约束：说明二层隔离；说明缺少三层网关。",
+      "device_conditions": "Huawei；双交换机 Trunk 与 STP 环路",
+      "initial_state": "同 T02 初始状态，PC 地址已按规划配置。",
+      "goal": "判断同交换机下跨 VLAN 主机的通信结果。",
+      "constraints": [
+        "说明二层隔离",
+        "说明缺少三层网关"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "不能通",
+        "不同 VLAN",
+        "缺少三层网关"
+      ],
+      "gold_answer": "不能通。PC1 属于 VLAN10、PC2 属于 VLAN20，二者处于不同二层广播域；虽然接在同一台 SW2 上，但跨 VLAN 通信必须经过三层网关。当前 SW1/SW2 未配置 VLANIF 网关，也没有其他三层设备，所以 ping 不通。",
+      "required_points": [
+        {
+          "point": "不能通",
+          "alternatives": [
+            "不能通",
+            "不通"
+          ],
+          "required": true
+        },
+        {
+          "point": "不同 VLAN",
+          "alternatives": [
+            "VLAN10",
+            "VLAN20",
+            "不同 VLAN"
+          ],
+          "required": true
+        },
+        {
+          "point": "缺少三层网关",
+          "alternatives": [
+            "网关",
+            "VLANIF",
+            "三层"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T02.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T02-03",
+      "type": "冗余场景分析",
+      "topology_id": "T02",
+      "topology_title": "双交换机 Trunk 与 STP 环路",
+      "vendor": "Huawei",
+      "title": "T02 冗余场景分析",
+      "question": "在 T02 中 STP 正常收敛后，若 SW1 与 SW2 之间的 GE0/0/1 链路突然中断，业务会怎样？请结合 STP 端口状态和链路冗余说明。\n初始状态：VLAN10/20 与两条 Trunk 正确配置，SW1 为根桥，MSTP 已收敛，其中一条冗余链路端口处于阻塞状态。\n目标：分析链路故障后的 STP 收敛与业务连通性。\n约束：说明阻塞端口变化；说明收敛过程；判断 PC1/PC2 业务是否中断。",
+      "device_conditions": "Huawei；双交换机 Trunk 与 STP 环路",
+      "initial_state": "VLAN10/20 与两条 Trunk 正确配置，SW1 为根桥，MSTP 已收敛，其中一条冗余链路端口处于阻塞状态。",
+      "goal": "分析链路故障后的 STP 收敛与业务连通性。",
+      "constraints": [
+        "说明阻塞端口变化",
+        "说明收敛过程",
+        "判断 PC1/PC2 业务是否中断"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "GE0/0/2 从阻塞转转发",
+        "STP 重新收敛",
+        "业务不永久中断"
+      ],
+      "gold_answer": "GE0/0/1 故障后，SW1 与 SW2 之间检测到直连链路失效，原本处于阻塞（Discarding/Blocking）状态的 GE0/0/2 备用链路被选举为转发端口，MSTP 重新收敛；PC1/PC2 都在 SW2 下，本地 access 通信不受影响，跨交换机去往 SW1 方向的流量切换到 GE0/0/2，不会永久中断。收敛时间取决于 MSTP/RSTP 配置和 BPDU 超时。",
+      "required_points": [
+        {
+          "point": "GE0/0/2 从阻塞转转发",
+          "alternatives": [
+            "GE0/0/2",
+            "阻塞",
+            "转发",
+            "Discarding",
+            "Blocking"
+          ],
+          "required": true
+        },
+        {
+          "point": "STP 重新收敛",
+          "alternatives": [
+            "STP",
+            "MSTP",
+            "收敛",
+            "BPDU"
+          ],
+          "required": true
+        },
+        {
+          "point": "业务不永久中断",
+          "alternatives": [
+            "不中断",
+            "仍可",
+            "恢复",
+            "冗余"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T02.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T02-04",
+      "type": "多条件综合判断",
+      "topology_id": "T02",
+      "topology_title": "双交换机 Trunk 与 STP 环路",
+      "vendor": "Huawei",
+      "title": "T02 多条件综合判断",
+      "question": "在 T02 中完成 VLAN10/20 创建、SW2 两个接入口的 access 划分、SW1-SW2 两条 Trunk 允许 VLAN10/20，并指定 SW1 为 MSTP 主根桥、SW2 为备根桥。\n初始状态：两台交换机为空配置（默认 VLAN1、默认 MSTP）。\n目标：完成 VLAN、access、Trunk 和根桥规划。\n约束：SW2 GE0/0/3→VLAN10，GE0/0/4→VLAN20；两条 SW1-SW2 链路均为 Trunk 且允许 VLAN10/20；SW1 主根、SW2 备根；接口名称按拓扑。",
+      "device_conditions": "Huawei；双交换机 Trunk 与 STP 环路",
+      "initial_state": "两台交换机为空配置（默认 VLAN1、默认 MSTP）。",
+      "goal": "完成 VLAN、access、Trunk 和根桥规划。",
+      "constraints": [
+        "SW2 GE0/0/3→VLAN10，GE0/0/4→VLAN20",
+        "两条 SW1-SW2 链路均为 Trunk 且允许 VLAN10/20",
+        "SW1 主根、SW2 备根",
+        "接口名称按拓扑"
+      ],
+      "allowed_variants": [
+        "Huawei 可用 `port trunk allow-pass vlan 10 20` 合并写法，也可分两条写",
+        "MSTP 下也可用 `stp instance 0 root primary/secondary`"
+      ],
+      "acceptance_criteria": [
+        "创建 VLAN10/20",
+        "access 端口划分正确",
+        "两条 Trunk 允许 VLAN10/20",
+        "SW1 主根/SW2 备根"
+      ],
+      "gold_answer": "SW1: system-view; sysname SW1; vlan batch 10 20; interface GigabitEthernet0/0/1; port link-type trunk; port trunk allow-pass vlan 10 20; quit; interface GigabitEthernet0/0/2; port link-type trunk; port trunk allow-pass vlan 10 20; quit; stp root primary\nSW2: system-view; sysname SW2; vlan batch 10 20; interface GigabitEthernet0/0/3; port link-type access; port default vlan 10; quit; interface GigabitEthernet0/0/4; port link-type access; port default vlan 20; quit; interface GigabitEthernet0/0/1; port link-type trunk; port trunk allow-pass vlan 10 20; quit; interface GigabitEthernet0/0/2; port link-type trunk; port trunk allow-pass vlan 10 20; quit; stp root secondary",
+      "required_points": [
+        {
+          "point": "创建 VLAN10/20",
+          "alternatives": [
+            "vlan batch 10 20",
+            "vlan 10",
+            "vlan 20"
+          ],
+          "required": true
+        },
+        {
+          "point": "access 端口划分正确",
+          "alternatives": [
+            "port default vlan 10",
+            "port default vlan 20"
+          ],
+          "required": true
+        },
+        {
+          "point": "两条 Trunk 允许 VLAN10/20",
+          "alternatives": [
+            "port link-type trunk",
+            "port trunk allow-pass vlan 10 20"
+          ],
+          "required": true
+        },
+        {
+          "point": "SW1 主根/SW2 备根",
+          "alternatives": [
+            "stp root primary",
+            "stp root secondary"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [
+        {
+          "before": "创建 VLAN10/20",
+          "after": "access/Trunk 端口放行"
+        },
+        {
+          "before": "接口 link-type",
+          "after": "allow-pass/default vlan"
+        },
+        {
+          "before": "建立 Trunk",
+          "after": "STP 根桥配置"
+        }
+      ],
+      "forbidden": [],
+      "source": "09-拓扑场景/T02.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T02-05",
+      "type": "不完整条件识别",
+      "topology_id": "T02",
+      "topology_title": "双交换机 Trunk 与 STP 环路",
+      "vendor": "Huawei",
+      "title": "T02 不完整条件识别",
+      "question": "要完成 T02 的 Trunk + STP 设计并验证，还需要补充哪些拓扑卡片中没有给出的信息？\n初始状态：拓扑与端口/VLAN 规划已给出，但只有两张交换机、两条互联链路。\n目标：识别 STP/Trunk 设计与验证所需的缺失条件。\n约束：至少 3 项；涉及 STP 实例/根桥/网关/冗余策略。",
+      "device_conditions": "Huawei；双交换机 Trunk 与 STP 环路",
+      "initial_state": "拓扑与端口/VLAN 规划已给出，但只有两张交换机、两条互联链路。",
+      "goal": "识别 STP/Trunk 设计与验证所需的缺失条件。",
+      "constraints": [
+        "至少 3 项",
+        "涉及 STP 实例/根桥/网关/冗余策略"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "STP 实例/根桥",
+        "网关位置",
+        "链路聚合/允许列表",
+        "边缘保护/收敛"
+      ],
+      "gold_answer": "还缺：① STP 模式与实例规划（MSTP 实例与 VLAN 映射、根桥优先级）；② 是否需要把两条互联链路做 Eth-Trunk 链路聚合；③ VLAN10/20 的三层网关放在 SW1 还是外部路由器；④ 边缘端口/PortFast/BPDU 保护策略；⑤ 是否需要 VLAN 修剪和允许列表；⑥ 期望的收敛时间/保护机制。",
+      "required_points": [
+        {
+          "point": "STP 实例/根桥",
+          "alternatives": [
+            "MSTP",
+            "实例",
+            "根桥",
+            "优先级"
+          ],
+          "required": true
+        },
+        {
+          "point": "网关位置",
+          "alternatives": [
+            "网关",
+            "VLANIF",
+            "三层"
+          ],
+          "required": true
+        },
+        {
+          "point": "链路聚合/允许列表",
+          "alternatives": [
+            "Eth-Trunk",
+            "聚合",
+            "VLAN",
+            "允许列表"
+          ],
+          "required": true
+        },
+        {
+          "point": "边缘保护/收敛",
+          "alternatives": [
+            "边缘端口",
+            "PortFast",
+            "BPDU",
+            "收敛"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T02.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T03-01",
+      "type": "拓扑关系理解",
+      "topology_id": "T03",
+      "topology_title": "三层核心 + 接入交换机 VLAN 间路由",
+      "vendor": "H3C",
+      "title": "T03 拓扑关系理解",
+      "question": "在拓扑 T03 中，PC1 访问 PC2 时三层转发经过哪些设备和逻辑接口？请写出三层网关和返回路径。\n初始状态：VLAN 与网关全部配置正确后。\n目标：说明跨 VLAN 流量的逻辑路径。\n约束：必须写出 SW1 的 Vlan-interface10/Vlan-interface20；说明去程和回程。",
+      "device_conditions": "H3C；三层核心 + 接入交换机 VLAN 间路由",
+      "initial_state": "VLAN 与网关全部配置正确后。",
+      "goal": "说明跨 VLAN 流量的逻辑路径。",
+      "constraints": [
+        "必须写出 SW1 的 Vlan-interface10/Vlan-interface20",
+        "说明去程和回程"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "SW2 接入与 Trunk",
+        "SW1 两个 VLANIF",
+        "三层路由在 SW1"
+      ],
+      "gold_answer": "去程：PC1 → SW2（VLAN10 access/Trunk）→ SW1 的 Vlan-interface10 接收，查路由后从 Vlan-interface20 发出 → SW2 经 Trunk/access 转发到 PC2。回程：PC2 → SW2 → SW1 的 Vlan-interface20 → Vlan-interface10 → SW2 → PC1。物理上都要经过 SW2-SW1 的 Trunk 链路，逻辑上由 SW1 完成 VLAN10 与 VLAN20 之间的三层路由。",
+      "required_points": [
+        {
+          "point": "SW2 接入与 Trunk",
+          "alternatives": [
+            "SW2",
+            "Trunk",
+            "GE1/0/1"
+          ],
+          "required": true
+        },
+        {
+          "point": "SW1 两个 VLANIF",
+          "alternatives": [
+            "Vlan-interface10",
+            "Vlan-interface20"
+          ],
+          "required": true
+        },
+        {
+          "point": "三层路由在 SW1",
+          "alternatives": [
+            "三层",
+            "路由",
+            "网关",
+            "SW1"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T03.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T03-02",
+      "type": "连通性分析",
+      "topology_id": "T03",
+      "topology_title": "三层核心 + 接入交换机 VLAN 间路由",
+      "vendor": "H3C",
+      "title": "T03 连通性分析",
+      "question": "按 T03 初始状态，PC1 ping 192.168.20.10（PC2）能否通？请定位故障点，并说明补齐后转发路径如何变化。\n初始状态：同 T03 初始状态：Vlan-interface20 未创建，其余 VLAN/Trunk/PC 地址正确。\n目标：判断连通性并定位缺失网关。\n约束：指出缺失的 Vlan-interface20；说明 PC1 能 ping 通自己网关但不能跨 VLAN。",
+      "device_conditions": "H3C；三层核心 + 接入交换机 VLAN 间路由",
+      "initial_state": "同 T03 初始状态：Vlan-interface20 未创建，其余 VLAN/Trunk/PC 地址正确。",
+      "goal": "判断连通性并定位缺失网关。",
+      "constraints": [
+        "指出缺失的 Vlan-interface20",
+        "说明 PC1 能 ping 通自己网关但不能跨 VLAN"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "不能通",
+        "缺少 Vlan-interface20",
+        "补充后经 SW1 路由"
+      ],
+      "gold_answer": "不能通。SW1 缺少 Vlan-interface20（192.168.20.254/24），VLAN20 没有三层网关，PC2 的网关不可达，SW1 也无法在 VLAN10 与 VLAN20 之间路由。补配 Vlan-interface20 并确认 Trunk 放行 VLAN20 后，PC1→SW1（Vlan-interface10）→Vlan-interface20→PC2 即可互通。",
+      "required_points": [
+        {
+          "point": "不能通",
+          "alternatives": [
+            "不能通",
+            "不通"
+          ],
+          "required": true
+        },
+        {
+          "point": "缺少 Vlan-interface20",
+          "alternatives": [
+            "Vlan-interface20",
+            "VLAN20 网关",
+            "网关未配置"
+          ],
+          "required": true
+        },
+        {
+          "point": "补充后经 SW1 路由",
+          "alternatives": [
+            "SW1",
+            "三层",
+            "路由",
+            "互通"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T03.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T03-03",
+      "type": "冗余场景分析",
+      "topology_id": "T03",
+      "topology_title": "三层核心 + 接入交换机 VLAN 间路由",
+      "vendor": "H3C",
+      "title": "T03 冗余场景分析",
+      "question": "在 T03 网关配置完整、业务正常时，若 SW2 的 GE1/0/3（PC2 接入口）down，PC1 访问 PC2 的结果如何？若 SW1-SW2 的 GE1/0/1 中断，影响范围是什么？\n初始状态：三个接口均正常，VLANIF10/20 已配置。\n目标：区分接入口单点故障与上联 Trunk 故障的影响。\n约束：分别说明两种故障；指出没有冗余链路。",
+      "device_conditions": "H3C；三层核心 + 接入交换机 VLAN 间路由",
+      "initial_state": "三个接口均正常，VLANIF10/20 已配置。",
+      "goal": "区分接入口单点故障与上联 Trunk 故障的影响。",
+      "constraints": [
+        "分别说明两种故障",
+        "指出没有冗余链路"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "只影响 PC2",
+        "Trunk 中断影响 SW2 全部终端",
+        "单上联单点/冗余"
+      ],
+      "gold_answer": "GE1/0/3 down 只影响 PC2，PC1 无法 ping 通 PC2，但 PC1 访问网关及其他 VLAN10 主机不受影响。SW1-SW2 GE1/0/1 中断会导致 SW2 下所有 VLAN10/VLAN20 终端无法访问核心、无法跨 VLAN 通信，因为 SW2 只有这一条上联 Trunk；需要通过双上联/链路聚合和 STP 消除单点。",
+      "required_points": [
+        {
+          "point": "只影响 PC2",
+          "alternatives": [
+            "PC2",
+            "GE1/0/3"
+          ],
+          "required": true
+        },
+        {
+          "point": "Trunk 中断影响 SW2 全部终端",
+          "alternatives": [
+            "SW2",
+            "GE1/0/1",
+            "全部",
+            "所有"
+          ],
+          "required": true
+        },
+        {
+          "point": "单上联单点/冗余",
+          "alternatives": [
+            "单点",
+            "双上联",
+            "链路聚合",
+            "冗余"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T03.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T03-04",
+      "type": "多条件综合判断",
+      "topology_id": "T03",
+      "topology_title": "三层核心 + 接入交换机 VLAN 间路由",
+      "vendor": "H3C",
+      "title": "T03 多条件综合判断",
+      "question": "在 T03 中补齐 SW1 的 VLAN20 网关，并确保 PC1 与 PC2 能通过 SW1 三层互通。给出 SW1 上关键配置（H3C Comware 语法）。\n初始状态：SW1 已有 VLAN10/20 与 Vlan-interface10，缺 Vlan-interface20；Trunk 已放行 VLAN10/20。\n目标：配置 Vlan-interface20 网关并验证互通。\n约束：网关地址 192.168.20.254/24；VLAN20 接口必须创建；只改 SW1。",
+      "device_conditions": "H3C；三层核心 + 接入交换机 VLAN 间路由",
+      "initial_state": "SW1 已有 VLAN10/20 与 Vlan-interface10，缺 Vlan-interface20；Trunk 已放行 VLAN10/20。",
+      "goal": "配置 Vlan-interface20 网关并验证互通。",
+      "constraints": [
+        "网关地址 192.168.20.254/24",
+        "VLAN20 接口必须创建",
+        "只改 SW1"
+      ],
+      "allowed_variants": [
+        "创建 VLAN20 命令也可在系统视图用 `vlan 20` 或批量创建"
+      ],
+      "acceptance_criteria": [
+        "进入/创建 VLAN20",
+        "配置 Vlan-interface20 地址",
+        "确认网关生效"
+      ],
+      "gold_answer": "system-view\nsysname SW1\nvlan 20\nquit\ninterface Vlan-interface20\n ip address 192.168.20.254 255.255.255.0\nquit\nsave force",
+      "required_points": [
+        {
+          "point": "进入/创建 VLAN20",
+          "alternatives": [
+            "vlan 20"
+          ],
+          "required": true
+        },
+        {
+          "point": "配置 Vlan-interface20 地址",
+          "alternatives": [
+            "Vlan-interface20",
+            "192.168.20.254",
+            "255.255.255.0"
+          ],
+          "required": true
+        },
+        {
+          "point": "确认网关生效",
+          "alternatives": [
+            "ip address",
+            "save",
+            "display ip interface"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [
+        {
+          "before": "创建 VLAN20",
+          "after": "配置 Vlan-interface20"
+        },
+        {
+          "before": "配置 Vlan-interface20 地址",
+          "after": "验证 PC 互通"
+        }
+      ],
+      "forbidden": [],
+      "source": "09-拓扑场景/T03.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T03-05",
+      "type": "不完整条件识别",
+      "topology_id": "T03",
+      "topology_title": "三层核心 + 接入交换机 VLAN 间路由",
+      "vendor": "H3C",
+      "title": "T03 不完整条件识别",
+      "question": "如果要在 T03 上继续部署 ACL 控制 VLAN10 只能访问 VLAN20 的 Web 服务，目前还缺哪些条件？\n初始状态：SW1 已完成 VLANIF10/20 网关，PC1/PC2 可互通。\n目标：识别 ACL 策略部署前缺失的信息。\n约束：至少 3 项；包含服务端口/方向/允许流量。",
+      "device_conditions": "H3C；三层核心 + 接入交换机 VLAN 间路由",
+      "initial_state": "SW1 已完成 VLANIF10/20 网关，PC1/PC2 可互通。",
+      "goal": "识别 ACL 策略部署前缺失的信息。",
+      "constraints": [
+        "至少 3 项",
+        "包含服务端口/方向/允许流量"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "源/目的 IP",
+        "端口/服务",
+        "应用接口/方向",
+        "其他流量/日志"
+      ],
+      "gold_answer": "还缺：① 受控主机的确切 IP/网段（PC1/PC2 是否单机）；② Web 服务端口（80/443）及服务器 IP；③ ACL 应用接口与方向（Vlan-interface 入/出方向）；④ 其他流量（ICMP、DNS 等）是放行还是拒绝；⑤ 是否需要记录日志；⑥ H3C 上采用高级 ACL 3000+ 还是包过滤策略。",
+      "required_points": [
+        {
+          "point": "源/目的 IP",
+          "alternatives": [
+            "源",
+            "目的",
+            "IP",
+            "网段"
+          ],
+          "required": true
+        },
+        {
+          "point": "端口/服务",
+          "alternatives": [
+            "端口",
+            "Web",
+            "80",
+            "443"
+          ],
+          "required": true
+        },
+        {
+          "point": "应用接口/方向",
+          "alternatives": [
+            "接口",
+            "方向",
+            "入方向",
+            "出方向"
+          ],
+          "required": true
+        },
+        {
+          "point": "其他流量/日志",
+          "alternatives": [
+            "放行",
+            "拒绝",
+            "ICMP",
+            "日志"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T03.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T04-01",
+      "type": "拓扑关系理解",
+      "topology_id": "T04",
+      "topology_title": "静态路由主备路径网络",
+      "vendor": "Huawei",
+      "title": "T04 拓扑关系理解",
+      "question": "在拓扑 T04（静态路由主备路径网络）中，PC1 访问 PC2 的数据流按物理/逻辑路径依次经过哪些设备与关键接口？请说明返程（如适用）。\n初始状态：拓扑链路均 up，接口按规划配置。\n目标：写出 PC1 到 PC2 的完整转发路径。\n约束：路径必须从源端到目的端完整；写出关键设备与接口。",
+      "device_conditions": "Huawei；静态路由主备路径网络",
+      "initial_state": "拓扑链路均 up，接口按规划配置。",
+      "goal": "写出 PC1 到 PC2 的完整转发路径。",
+      "constraints": [
+        "路径必须从源端到目的端完整",
+        "写出关键设备与接口"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "起点正确",
+        "终点正确",
+        "经过设备 R1",
+        "经过设备 R2",
+        "经过设备 R3",
+        "经过设备 R4",
+        "经过设备 R5"
+      ],
+      "gold_answer": "PC1 → R1（LAN1 网关）→ R2（主路径 10.1.12.0/30）→ R4（10.1.24.0/30）→ R5（10.1.45.0/30）→ PC2；若 R2 路径故障且配置了经过 R3 的浮动静态路由，则切换为 PC1 → R1 → R3 → R4 → R5 → PC2。",
+      "required_points": [
+        {
+          "point": "起点正确",
+          "alternatives": [
+            "PC1"
+          ],
+          "required": true
+        },
+        {
+          "point": "终点正确",
+          "alternatives": [
+            "PC2"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R1",
+          "alternatives": [
+            "R1"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R2",
+          "alternatives": [
+            "R2"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R3",
+          "alternatives": [
+            "R3"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R4",
+          "alternatives": [
+            "R4"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R5",
+          "alternatives": [
+            "R5"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T04.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T04-02",
+      "type": "连通性分析",
+      "topology_id": "T04",
+      "topology_title": "静态路由主备路径网络",
+      "vendor": "Huawei",
+      "title": "T04 连通性分析",
+      "question": "按 T04 初始状态，PC1 ping PC2 能否通？请沿着去程和回程分别说明哪里缺路由。\n初始状态：同 T04 初始状态：R1 只有默认路由下一跳 R2，其余路由器无静态路由。\n目标：定位静态路由缺失导致的往返路径中断。\n约束：分别分析去程和回程；指出 R2/R5 缺少路由。",
+      "device_conditions": "Huawei；静态路由主备路径网络",
+      "initial_state": "同 T04 初始状态：R1 只有默认路由下一跳 R2，其余路由器无静态路由。",
+      "goal": "定位静态路由缺失导致的往返路径中断。",
+      "constraints": [
+        "分别分析去程和回程",
+        "指出 R2/R5 缺少路由"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "不能通",
+        "去程 R2 缺路由",
+        "回程 R5 缺路由",
+        "需静态路由"
+      ],
+      "gold_answer": "不能通。去程 PC1→R1 命中默认路由发往 R2，但 R2 没有去往 192.168.2.0/24 的路由，报文在 R2 被丢弃或无法继续转发；即使补齐去程，回程 PC2→R5 也缺少去往 192.168.1.0/24 的路由，无法回到 PC1。需要 R2/R4 配置去往 LAN2 的静态路由、R5/R4 配置回程去往 LAN1 的静态路由。",
+      "required_points": [
+        {
+          "point": "不能通",
+          "alternatives": [
+            "不能通",
+            "不通"
+          ],
+          "required": true
+        },
+        {
+          "point": "去程 R2 缺路由",
+          "alternatives": [
+            "R2",
+            "去程",
+            "192.168.2.0"
+          ],
+          "required": true
+        },
+        {
+          "point": "回程 R5 缺路由",
+          "alternatives": [
+            "R5",
+            "回程",
+            "192.168.1.0"
+          ],
+          "required": true
+        },
+        {
+          "point": "需静态路由",
+          "alternatives": [
+            "静态路由",
+            "ip route-static"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T04.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T04-03",
+      "type": "冗余场景分析",
+      "topology_id": "T04",
+      "topology_title": "静态路由主备路径网络",
+      "vendor": "Huawei",
+      "title": "T04 冗余场景分析",
+      "question": "在 R1 上已把 R2 方向配置为主用静态路由、R3 方向配置为 preference 100 的备用路由；若 R2-R4 链路故障，PC1 到 PC2 的流量如何切换？若没有备用路由会怎样？\n初始状态：R1 主用下一跳 R2、备用下一跳 R3（preference 100），其他路由器已配置相应静态路由。\n目标：说明浮动静态路由的备份切换机制。\n约束：说明 preference 值作用；说明没有备用路由的后果。",
+      "device_conditions": "Huawei；静态路由主备路径网络",
+      "initial_state": "R1 主用下一跳 R2、备用下一跳 R3（preference 100），其他路由器已配置相应静态路由。",
+      "goal": "说明浮动静态路由的备份切换机制。",
+      "constraints": [
+        "说明 preference 值作用",
+        "说明没有备用路由的后果"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "切换到 R3 备用路径",
+        "preference 优先级",
+        "无备用则中断",
+        "BFD/NQA 可选"
+      ],
+      "gold_answer": "R2-R4 故障后，主用静态路由因出接口/下一跳不可达失效，R1 选择优先级数值更大（preference 100，优先级更低）的备用路由，把流量切到 R3→R4→R5；若没有备用路由，R1 去往 192.168.2.0/24 的路由失效，PC1 访问 PC2 中断。也可配合 NQA/BFD 加快故障检测。",
+      "required_points": [
+        {
+          "point": "切换到 R3 备用路径",
+          "alternatives": [
+            "R3",
+            "备用",
+            "切换"
+          ],
+          "required": true
+        },
+        {
+          "point": "preference 优先级",
+          "alternatives": [
+            "preference",
+            "优先级",
+            "浮动静态"
+          ],
+          "required": true
+        },
+        {
+          "point": "无备用则中断",
+          "alternatives": [
+            "中断",
+            "不通",
+            "失效"
+          ],
+          "required": true
+        },
+        {
+          "point": "BFD/NQA 可选",
+          "alternatives": [
+            "BFD",
+            "NQA",
+            "检测"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T04.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T04-04",
+      "type": "多条件综合判断",
+      "topology_id": "T04",
+      "topology_title": "静态路由主备路径网络",
+      "vendor": "Huawei",
+      "title": "T04 多条件综合判断",
+      "question": "在 T04 中只用静态路由使 PC1 与 PC2 互通：R1 去 LAN2 主用下一跳 R2、备用下一跳 R3（优先级 100），R5 回程主用 R4；其余路由器按主路径补齐去程/回程路由。给出关键配置。\n初始状态：接口 IP 已配置，当前仅 R1 有一条指向 R2 的默认路由（可删除或保留，但本题要求明确去往 LAN2 的主备静态路由）。\n目标：配置主备静态路由实现 PC1↔PC2 互通。\n约束：不使用 OSPF/RIP 等动态路由；R1 主用 R2、备用 R3 且 preference 100；R4/R5 要有回程路由。",
+      "device_conditions": "Huawei；静态路由主备路径网络",
+      "initial_state": "接口 IP 已配置，当前仅 R1 有一条指向 R2 的默认路由（可删除或保留，但本题要求明确去往 LAN2 的主备静态路由）。",
+      "goal": "配置主备静态路由实现 PC1↔PC2 互通。",
+      "constraints": [
+        "不使用 OSPF/RIP 等动态路由",
+        "R1 主用 R2、备用 R3 且 preference 100",
+        "R4/R5 要有回程路由"
+      ],
+      "allowed_variants": [
+        "R1 也可以保留默认路由并用明细路由覆盖 LAN2；默认路由指向 R2 时需注意主备优先级",
+        "R4 回程也可写默认路由指向 R2，允许等价正确方案"
+      ],
+      "acceptance_criteria": [
+        "R1 主备静态路由",
+        "R2 去 LAN2",
+        "R4/R5 回程路由",
+        "未用动态路由"
+      ],
+      "gold_answer": "R1: undo ip route-static 0.0.0.0 0.0.0.0 10.1.12.2; ip route-static 192.168.2.0 255.255.255.0 10.1.12.2; ip route-static 192.168.2.0 255.255.255.0 10.1.13.2 preference 100\nR2: ip route-static 192.168.2.0 255.255.255.0 10.1.24.2\nR3: ip route-static 192.168.2.0 255.255.255.0 10.1.34.2\nR4: ip route-static 192.168.1.0 255.255.255.0 10.1.24.1; ip route-static 192.168.2.0 255.255.255.0 10.1.45.2\nR5: ip route-static 192.168.1.0 255.255.255.0 10.1.45.1",
+      "required_points": [
+        {
+          "point": "R1 主备静态路由",
+          "alternatives": [
+            "192.168.2.0",
+            "10.1.12.2",
+            "10.1.13.2",
+            "preference 100"
+          ],
+          "required": true
+        },
+        {
+          "point": "R2 去 LAN2",
+          "alternatives": [
+            "R2",
+            "10.1.24.2"
+          ],
+          "required": true
+        },
+        {
+          "point": "R4/R5 回程路由",
+          "alternatives": [
+            "R4",
+            "R5",
+            "192.168.1.0",
+            "10.1.45.1"
+          ],
+          "required": true
+        },
+        {
+          "point": "未用动态路由",
+          "alternatives": [
+            "ip route-static"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [
+        {
+          "before": "接口 IP 配置",
+          "after": "静态路由下一跳可达"
+        },
+        {
+          "before": "R1 去程路由",
+          "after": "R5/R4 回程路由"
+        },
+        {
+          "before": "主用静态路由",
+          "after": "备用浮动静态路由 preference"
+        }
+      ],
+      "forbidden": [],
+      "source": "09-拓扑场景/T04.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T04-05",
+      "type": "不完整条件识别",
+      "topology_id": "T04",
+      "topology_title": "静态路由主备路径网络",
+      "vendor": "Huawei",
+      "title": "T04 不完整条件识别",
+      "question": "如果要验证 T04 的静态路由备份是否真的生效，并判断 R3 路径能否承载业务，目前还缺少哪些信息或配置？\n初始状态：拓扑和链路网段已知，但未给出业务流量特征和检测机制。\n目标：识别静态路由备份验证所需缺失条件。\n约束：至少 4 项；包含故障检测、优先级、带宽/业务要求。",
+      "device_conditions": "Huawei；静态路由主备路径网络",
+      "initial_state": "拓扑和链路网段已知，但未给出业务流量特征和检测机制。",
+      "goal": "识别静态路由备份验证所需缺失条件。",
+      "constraints": [
+        "至少 4 项",
+        "包含故障检测、优先级、带宽/业务要求"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "链路带宽/业务需求",
+        "故障检测 BFD/NQA",
+        "优先级/等价路由",
+        "回程/验收标准"
+      ],
+      "gold_answer": "还缺：① 各互联链路的带宽/时延及业务流量大小，判断 R3 备份路径是否够用；② 主备切换检测方式（接口状态即可，还是需要 BFD/NQA 检测中间链路故障）；③ 是否允许等价路由/负载分担；④ 备用路由 preference 是否统一为 100；⑤ 是否需要 NAT/ACL 或回程默认路由；⑥ 故障切换的验收标准（丢包数、收敛时间）。",
+      "required_points": [
+        {
+          "point": "链路带宽/业务需求",
+          "alternatives": [
+            "带宽",
+            "时延",
+            "流量"
+          ],
+          "required": true
+        },
+        {
+          "point": "故障检测 BFD/NQA",
+          "alternatives": [
+            "BFD",
+            "NQA",
+            "检测",
+            "接口状态"
+          ],
+          "required": true
+        },
+        {
+          "point": "优先级/等价路由",
+          "alternatives": [
+            "preference",
+            "优先级",
+            "等价路由"
+          ],
+          "required": true
+        },
+        {
+          "point": "回程/验收标准",
+          "alternatives": [
+            "回程",
+            "NAT",
+            "ACL",
+            "收敛",
+            "丢包"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T04.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T05-01",
+      "type": "拓扑关系理解",
+      "topology_id": "T05",
+      "topology_title": "OSPF 单区域多路径网络",
+      "vendor": "Huawei",
+      "title": "T05 拓扑关系理解",
+      "question": "在拓扑 T05（OSPF 单区域多路径网络）中，PC1 访问 PC2 的数据流按物理/逻辑路径依次经过哪些设备与关键接口？请说明返程（如适用）。\n初始状态：拓扑链路均 up，接口按规划配置。\n目标：写出 PC1 到 PC2 的完整转发路径。\n约束：路径必须从源端到目的端完整；写出关键设备与接口。",
+      "device_conditions": "Huawei；OSPF 单区域多路径网络",
+      "initial_state": "拓扑链路均 up，接口按规划配置。",
+      "goal": "写出 PC1 到 PC2 的完整转发路径。",
+      "constraints": [
+        "路径必须从源端到目的端完整",
+        "写出关键设备与接口"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "起点正确",
+        "终点正确",
+        "经过设备 R1",
+        "经过设备 R2",
+        "经过设备 R3",
+        "经过设备 R4"
+      ],
+      "gold_answer": "R1 与 R3 之间有两条物理路径：R1 → R2 → R4 → R3 和 R1 → R3（直连 10.0.13.0/30）；OSPF 等开销时可能形成等价路由或按接口开销选路，PC1 到 PC2 的路径还会经过 R1/R3 的 LAN 接口。",
+      "required_points": [
+        {
+          "point": "起点正确",
+          "alternatives": [
+            "PC1"
+          ],
+          "required": true
+        },
+        {
+          "point": "终点正确",
+          "alternatives": [
+            "PC2"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R1",
+          "alternatives": [
+            "R1"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R2",
+          "alternatives": [
+            "R2"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R3",
+          "alternatives": [
+            "R3"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R4",
+          "alternatives": [
+            "R4"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T05.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T05-02",
+      "type": "连通性分析",
+      "topology_id": "T05",
+      "topology_title": "OSPF 单区域多路径网络",
+      "vendor": "Huawei",
+      "title": "T05 连通性分析",
+      "question": "按 T05 初始状态，PC1 ping PC2 能否通？如果在四台路由器上启用 OSPF area 0 并宣告所有网段，结果如何变化？\n初始状态：所有接口 IP 已配置，未启用任何路由协议或静态路由。\n目标：说明动态路由缺失与启用 OSPF 后的连通性变化。\n约束：说明初始无路由；说明 OSPF 邻居与路由学习；提到 area 0。",
+      "device_conditions": "Huawei；OSPF 单区域多路径网络",
+      "initial_state": "所有接口 IP 已配置，未启用任何路由协议或静态路由。",
+      "goal": "说明动态路由缺失与启用 OSPF 后的连通性变化。",
+      "constraints": [
+        "说明初始无路由",
+        "说明 OSPF 邻居与路由学习",
+        "提到 area 0"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "初始不能通",
+        "启用 OSPF area 0",
+        "邻居/LSDB/路由学习"
+      ],
+      "gold_answer": "初始不能通：R1 只直连 LAN1 和两条互联网段，没有去往 192.168.20.0/24 的路由，R3 也没有回程到 LAN1。启用 OSPF area 0 并在所有接口宣告网段后，R1/R2/R3/R4 建立邻居、同步 LSDB，各自学到 LAN1/LAN2/LAN3 的 OSPF 路由，PC1 和 PC2 可以互通，并且 R1-R3 之间有多条路径可形成等价/备份。",
+      "required_points": [
+        {
+          "point": "初始不能通",
+          "alternatives": [
+            "不能通",
+            "不通",
+            "无路由"
+          ],
+          "required": true
+        },
+        {
+          "point": "启用 OSPF area 0",
+          "alternatives": [
+            "OSPF",
+            "area 0",
+            "area 0.0.0.0"
+          ],
+          "required": true
+        },
+        {
+          "point": "邻居/LSDB/路由学习",
+          "alternatives": [
+            "邻居",
+            "Full",
+            "LSDB",
+            "路由"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T05.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T05-03",
+      "type": "冗余场景分析",
+      "topology_id": "T05",
+      "topology_title": "OSPF 单区域多路径网络",
+      "vendor": "Huawei",
+      "title": "T05 冗余场景分析",
+      "question": "T05 的 OSPF 正常运行后，若 R1-R3 的直连链路 GE0/0/1 中断，PC1 到 PC2 的流量还能通吗？OSPF 会经历什么过程？\n初始状态：四台路由器 OSPF area 0 邻居 Full，所有 LAN 网段已宣告。\n目标：分析 OSPF 链路故障后的重收敛与备份路径。\n约束：说明邻居断开与 LSA 更新；说明替代路径 R1-R2-R4-R3；说明业务恢复。",
+      "device_conditions": "Huawei；OSPF 单区域多路径网络",
+      "initial_state": "四台路由器 OSPF area 0 邻居 Full，所有 LAN 网段已宣告。",
+      "goal": "分析 OSPF 链路故障后的重收敛与备份路径。",
+      "constraints": [
+        "说明邻居断开与 LSA 更新",
+        "说明替代路径 R1-R2-R4-R3",
+        "说明业务恢复"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "仍能通",
+        "邻居断开/LSA 更新",
+        "替代路径",
+        "可能短暂丢包/收敛"
+      ],
+      "gold_answer": "能通。R1 与 R3 的直连邻居关系因接口 down 断开，双方更新 Router-LSA 并泛洪，SPF 重新计算后选择替代路径 R1→R2→R4→R3；业务在 OSPF 收敛期间可能短暂丢包，收敛完成后恢复。若配置了 BFD 可加快故障检测。",
+      "required_points": [
+        {
+          "point": "仍能通",
+          "alternatives": [
+            "能通",
+            "可以通",
+            "恢复"
+          ],
+          "required": true
+        },
+        {
+          "point": "邻居断开/LSA 更新",
+          "alternatives": [
+            "邻居",
+            "LSA",
+            "泛洪",
+            "SPF"
+          ],
+          "required": true
+        },
+        {
+          "point": "替代路径",
+          "alternatives": [
+            "R1",
+            "R2",
+            "R4",
+            "R3"
+          ],
+          "required": true
+        },
+        {
+          "point": "可能短暂丢包/收敛",
+          "alternatives": [
+            "收敛",
+            "丢包",
+            "BFD"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T05.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T05-04",
+      "type": "多条件综合判断",
+      "topology_id": "T05",
+      "topology_title": "OSPF 单区域多路径网络",
+      "vendor": "Huawei",
+      "title": "T05 多条件综合判断",
+      "question": "在 T05 中配置 OSPF 单区域（area 0），要求四台路由器都参与，Router-ID 分别为 R1=1.1.1.1、R2=2.2.2.2、R3=3.3.3.3、R4=4.4.4.4，并宣告所有 LAN 与互联网段，使 PC1/PC2/PC3 互通。\n初始状态：接口 IP 已配置，无路由协议。\n目标：完成 OSPF area 0 配置与网段宣告。\n约束：单区域 area 0；Router-ID 指定；所有 LAN 与互联网段都要宣告。",
+      "device_conditions": "Huawei；OSPF 单区域多路径网络",
+      "initial_state": "接口 IP 已配置，无路由协议。",
+      "goal": "完成 OSPF area 0 配置与网段宣告。",
+      "constraints": [
+        "单区域 area 0",
+        "Router-ID 指定",
+        "所有 LAN 与互联网段都要宣告"
+      ],
+      "allowed_variants": [
+        "可把接口加入 area 0（network 接口地址 0.0.0.0）等价格式",
+        "Router-ID 也可用 loopback 地址指定，但本题要求指定上述值"
+      ],
+      "acceptance_criteria": [
+        "四台 Router-ID",
+        "area 0",
+        "LAN 宣告",
+        "互联网段宣告"
+      ],
+      "gold_answer": "R1: ospf 1 router-id 1.1.1.1; area 0; network 192.168.10.0 0.0.0.255; network 10.0.12.0 0.0.0.3; network 10.0.13.0 0.0.0.3\nR2: ospf 1 router-id 2.2.2.2; area 0; network 10.0.12.0 0.0.0.3; network 10.0.24.0 0.0.0.3\nR3: ospf 1 router-id 3.3.3.3; area 0; network 192.168.20.0 0.0.0.255; network 10.0.13.0 0.0.0.3; network 10.0.34.0 0.0.0.3\nR4: ospf 1 router-id 4.4.4.4; area 0; network 192.168.30.0 0.0.0.255; network 10.0.24.0 0.0.0.3; network 10.0.34.0 0.0.0.3",
+      "required_points": [
+        {
+          "point": "四台 Router-ID",
+          "alternatives": [
+            "1.1.1.1",
+            "2.2.2.2",
+            "3.3.3.3",
+            "4.4.4.4"
+          ],
+          "required": true
+        },
+        {
+          "point": "area 0",
+          "alternatives": [
+            "area 0",
+            "area 0.0.0.0"
+          ],
+          "required": true
+        },
+        {
+          "point": "LAN 宣告",
+          "alternatives": [
+            "192.168.10.0",
+            "192.168.20.0",
+            "192.168.30.0"
+          ],
+          "required": true
+        },
+        {
+          "point": "互联网段宣告",
+          "alternatives": [
+            "10.0.12.0",
+            "10.0.24.0",
+            "10.0.34.0",
+            "10.0.13.0"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [
+        {
+          "before": "接口 IP 与 up",
+          "after": "OSPF 进程/邻居"
+        },
+        {
+          "before": "Router-ID",
+          "after": "area 0 网段宣告"
+        },
+        {
+          "before": "OSPF 邻居 Full",
+          "after": "路由计算与端到端互通"
+        }
+      ],
+      "forbidden": [],
+      "source": "09-拓扑场景/T05.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T05-05",
+      "type": "不完整条件识别",
+      "topology_id": "T05",
+      "topology_title": "OSPF 单区域多路径网络",
+      "vendor": "Huawei",
+      "title": "T05 不完整条件识别",
+      "question": "如果要把 T05 升级为多区域 OSPF 并保证每个区域都有备份路径，目前拓扑图和初始信息还不足以决定哪些设计？\n初始状态：拓扑给定了 4 台路由器和 3 个 LAN，但未给区域划分、链路开销和业务优先级。\n目标：识别多区域 OSPF 设计缺失信息。\n约束：至少 4 项；覆盖区域划分、ABR、开销/认证。",
+      "device_conditions": "Huawei；OSPF 单区域多路径网络",
+      "initial_state": "拓扑给定了 4 台路由器和 3 个 LAN，但未给区域划分、链路开销和业务优先级。",
+      "goal": "识别多区域 OSPF 设计缺失信息。",
+      "constraints": [
+        "至少 4 项",
+        "覆盖区域划分、ABR、开销/认证"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "区域划分/ABR",
+        "开销/选路",
+        "特殊区域/汇总",
+        "认证/BFD/默认路由"
+      ],
+      "gold_answer": "还缺：① 各接口的 OSPF 区域归属（哪些接口放 area 0，哪些放 area 1/2）以及 ABR 位置；② 链路带宽/开销与选路偏好；③ 是否需要 Stub/NSSA 或路由汇总；④ OSPF 认证方式和密钥；⑤ 是否需要 BFD 快速检测、默认路由发布；⑥ 业务流量矩阵与备份目标（只排除单链路还是单设备）。",
+      "required_points": [
+        {
+          "point": "区域划分/ABR",
+          "alternatives": [
+            "区域",
+            "ABR",
+            "area 0",
+            "area 1"
+          ],
+          "required": true
+        },
+        {
+          "point": "开销/选路",
+          "alternatives": [
+            "开销",
+            "cost",
+            "带宽",
+            "选路"
+          ],
+          "required": true
+        },
+        {
+          "point": "特殊区域/汇总",
+          "alternatives": [
+            "Stub",
+            "NSSA",
+            "汇总"
+          ],
+          "required": true
+        },
+        {
+          "point": "认证/BFD/默认路由",
+          "alternatives": [
+            "认证",
+            "BFD",
+            "默认路由"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T05.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T06-01",
+      "type": "拓扑关系理解",
+      "topology_id": "T06",
+      "topology_title": "三分支网络 ACL 访问控制",
+      "vendor": "Huawei",
+      "title": "T06 拓扑关系理解",
+      "question": "在拓扑 T06（三分支网络 ACL 访问控制）中，PC1 访问 PC4 的数据流按物理/逻辑路径依次经过哪些设备与关键接口？请说明返程（如适用）。\n初始状态：拓扑链路均 up，接口按规划配置。\n目标：写出 PC1 到 PC4 的完整转发路径。\n约束：路径必须从源端到目的端完整；写出关键设备与接口。",
+      "device_conditions": "Huawei；三分支网络 ACL 访问控制",
+      "initial_state": "拓扑链路均 up，接口按规划配置。",
+      "goal": "写出 PC1 到 PC4 的完整转发路径。",
+      "constraints": [
+        "路径必须从源端到目的端完整",
+        "写出关键设备与接口"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "起点正确",
+        "终点正确",
+        "经过设备 R1",
+        "经过设备 R2",
+        "经过设备 R3",
+        "经过设备 SW1",
+        "经过设备 SW3"
+      ],
+      "gold_answer": "PC1 → SW1 → R1 → R2 → R3 → SW3 → PC4（物理路径）；反向 PC4 → SW3 → R3 → R2 → R1 → SW1 → PC1。",
+      "required_points": [
+        {
+          "point": "起点正确",
+          "alternatives": [
+            "PC1"
+          ],
+          "required": true
+        },
+        {
+          "point": "终点正确",
+          "alternatives": [
+            "PC4"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R1",
+          "alternatives": [
+            "R1"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R2",
+          "alternatives": [
+            "R2"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R3",
+          "alternatives": [
+            "R3"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 SW1",
+          "alternatives": [
+            "SW1"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 SW3",
+          "alternatives": [
+            "SW3"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T06.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T06-02",
+      "type": "连通性分析",
+      "topology_id": "T06",
+      "topology_title": "三分支网络 ACL 访问控制",
+      "vendor": "Huawei",
+      "title": "T06 连通性分析",
+      "question": "现计划在 R1 的 GE0/0/1 入方向应用 ACL 3000：rule 5 deny ip source 192.168.10.10 0 destination 192.168.30.10 0；rule 10 permit ip。请判断 PC1 ping PC4、PC2 ping PC4 的结果。\n初始状态：基础 OSPF 互通正常，R1 GE0/0/1 入方向 ACL 3000 如上。\n目标：判断 ACL 规则与隐含拒绝的实际效果。\n约束：分别说明 PC1 和 PC2；说明 rule 10 permit 的作用。",
+      "device_conditions": "Huawei；三分支网络 ACL 访问控制",
+      "initial_state": "基础 OSPF 互通正常，R1 GE0/0/1 入方向 ACL 3000 如上。",
+      "goal": "判断 ACL 规则与隐含拒绝的实际效果。",
+      "constraints": [
+        "分别说明 PC1 和 PC2",
+        "说明 rule 10 permit 的作用"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "PC1 不通",
+        "PC2 可通",
+        "隐含拒绝/permit 作用"
+      ],
+      "gold_answer": "PC1 ping PC4 不通：PC1 源地址 192.168.10.10 命中 rule 5 deny，被 R1 在入方向丢弃。PC2（192.168.10.11）不命中 rule 5，命中 rule 10 permit ip，可以正常访问 PC4。若没有 rule 10，华为 ACL 默认隐含 deny all，所有其他流量都会被丢弃。",
+      "required_points": [
+        {
+          "point": "PC1 不通",
+          "alternatives": [
+            "PC1",
+            "192.168.10.10",
+            "deny",
+            "不通"
+          ],
+          "required": true
+        },
+        {
+          "point": "PC2 可通",
+          "alternatives": [
+            "PC2",
+            "192.168.10.11",
+            "permit",
+            "可通"
+          ],
+          "required": true
+        },
+        {
+          "point": "隐含拒绝/permit 作用",
+          "alternatives": [
+            "隐含",
+            "默认拒绝",
+            "rule 10",
+            "permit ip"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T06.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T06-03",
+      "type": "冗余场景分析",
+      "topology_id": "T06",
+      "topology_title": "三分支网络 ACL 访问控制",
+      "vendor": "Huawei",
+      "title": "T06 冗余场景分析",
+      "question": "若管理员把 T06 的 ACL 3000 只写了 rule 5 deny ip source 192.168.10.10 0 destination 192.168.30.10 0，没有写 rule 10 permit ip，且应用在 R1 GE0/0/1 入方向，会出现什么故障？如何最少改动修复？\n初始状态：OSPF 正常，ACL 3000 只有一条 deny；应用到 R1 GE0/0/1 入方向。\n目标：识别隐含拒绝导致的业务中断并修复。\n约束：指出隐含 deny all；给出最小修复规则。",
+      "device_conditions": "Huawei；三分支网络 ACL 访问控制",
+      "initial_state": "OSPF 正常，ACL 3000 只有一条 deny；应用到 R1 GE0/0/1 入方向。",
+      "goal": "识别隐含拒绝导致的业务中断并修复。",
+      "constraints": [
+        "指出隐含 deny all",
+        "给出最小修复规则"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "隐含 deny 导致全断",
+        "增加 permit ip"
+      ],
+      "gold_answer": "仅写 deny 时，ACL 末尾隐含 deny all，导致 R1 GE0/0/1 入方向所有来自 LAN1 的流量（包括 PC1/PC2 去往 LAN2/LAN3 和其他正常业务）全部被丢弃。最小修复是在 R1 的 ACL 3000 增加 `rule 10 permit ip`（或把 permit 放在 deny 之后且保证不匹配被拒流量），再确认方向正确。",
+      "required_points": [
+        {
+          "point": "隐含 deny 导致全断",
+          "alternatives": [
+            "隐含",
+            "默认拒绝",
+            "全部",
+            "所有流量"
+          ],
+          "required": true
+        },
+        {
+          "point": "增加 permit ip",
+          "alternatives": [
+            "permit ip",
+            "rule 10",
+            "放行"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T06.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T06-04",
+      "type": "多条件综合判断",
+      "topology_id": "T06",
+      "topology_title": "三分支网络 ACL 访问控制",
+      "vendor": "Huawei",
+      "title": "T06 多条件综合判断",
+      "question": "在 T06 中，用华为基本/高级 ACL 实现：仅禁止 PC1（192.168.10.10）访问 LAN3 的 PC4（192.168.30.10），允许 LAN1 其他主机（如 PC2）正常访问，并且不影响其他网段互通。请给出 ACL 与应用配置。\n初始状态：OSPF 已使三网段互通，R1 GE0/0/1 连接 LAN1。\n目标：配置精确的 ACL 规则并应用到正确的接口/方向。\n约束：禁止 PC1→PC4 单点流量；允许其余流量；应用在 R1 GE0/0/1 入方向；使用 ACL 3000。",
+      "device_conditions": "Huawei；三分支网络 ACL 访问控制",
+      "initial_state": "OSPF 已使三网段互通，R1 GE0/0/1 连接 LAN1。",
+      "goal": "配置精确的 ACL 规则并应用到正确的接口/方向。",
+      "constraints": [
+        "禁止 PC1→PC4 单点流量",
+        "允许其余流量",
+        "应用在 R1 GE0/0/1 入方向",
+        "使用 ACL 3000"
+      ],
+      "allowed_variants": [
+        "也可用命名 ACL 或 `acl 3000` 简写；规则编号可不同但要保证 deny 在 permit 之前",
+        "应用位置也可放到 R3 入方向针对回程流量，但需说明等价性"
+      ],
+      "acceptance_criteria": [
+        "ACL 3000",
+        "deny 精确五元组",
+        "permit ip",
+        "应用错误方向/接口"
+      ],
+      "gold_answer": "system-view\nacl number 3000\n rule 5 deny ip source 192.168.10.10 0 destination 192.168.30.10 0\n rule 10 permit ip\nquit\ninterface GigabitEthernet0/0/1\n traffic-filter inbound acl 3000\nquit",
+      "required_points": [
+        {
+          "point": "ACL 3000",
+          "alternatives": [
+            "acl number 3000",
+            "acl 3000"
+          ],
+          "required": true
+        },
+        {
+          "point": "deny 精确五元组",
+          "alternatives": [
+            "deny ip source 192.168.10.10",
+            "destination 192.168.30.10"
+          ],
+          "required": true
+        },
+        {
+          "point": "permit ip",
+          "alternatives": [
+            "permit ip"
+          ],
+          "required": true
+        },
+        {
+          "point": "应用错误方向/接口",
+          "alternatives": [
+            "traffic-filter inbound",
+            "GE0/0/1",
+            "GigabitEthernet0/0/1"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [
+        {
+          "before": "定义 ACL 规则",
+          "after": "接口 traffic-filter 调用"
+        },
+        {
+          "before": "deny 规则",
+          "after": "permit 规则（避免隐含拒绝）"
+        },
+        {
+          "before": "确认 OSPF 路由",
+          "after": "接口入方向应用"
+        }
+      ],
+      "forbidden": [],
+      "source": "09-拓扑场景/T06.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T06-05",
+      "type": "不完整条件识别",
+      "topology_id": "T06",
+      "topology_title": "三分支网络 ACL 访问控制",
+      "vendor": "Huawei",
+      "title": "T06 不完整条件识别",
+      "question": "如果老师要求在 T06 上进一步限制 PC1 只能访问 PC4 的 Web 服务、其他服务拒绝，还缺哪些信息？\n初始状态：已有基础 ACL 禁止全部 IP 访问的示例，但没有端口和服务信息。\n目标：识别基于服务的 ACL 设计缺失条件。\n约束：至少 4 项；包含端口/协议/服务器 IP/方向。",
+      "device_conditions": "Huawei；三分支网络 ACL 访问控制",
+      "initial_state": "已有基础 ACL 禁止全部 IP 访问的示例，但没有端口和服务信息。",
+      "goal": "识别基于服务的 ACL 设计缺失条件。",
+      "constraints": [
+        "至少 4 项",
+        "包含端口/协议/服务器 IP/方向"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "端口/协议",
+        "源/目的 IP",
+        "接口方向",
+        "其他流量/日志"
+      ],
+      "gold_answer": "还缺：① Web 服务监听端口（80/443）及 PC4 是否运行 Web 服务；② 允许的协议（TCP）和源/目的地址精确范围；③ 其他流量（DNS、ICMP）是否也拒绝；④ ACL 应用到哪个接口和方向（靠近源 R1 入方向或靠近目的 R3 出方向）；⑤ 是否记录日志、是否需要时间范围；⑥ 华为 ACL 规则匹配顺序与编号。",
+      "required_points": [
+        {
+          "point": "端口/协议",
+          "alternatives": [
+            "端口",
+            "80",
+            "443",
+            "TCP"
+          ],
+          "required": true
+        },
+        {
+          "point": "源/目的 IP",
+          "alternatives": [
+            "PC4",
+            "服务器",
+            "192.168.30.10",
+            "源",
+            "目的"
+          ],
+          "required": true
+        },
+        {
+          "point": "接口方向",
+          "alternatives": [
+            "接口",
+            "方向",
+            "入方向",
+            "出方向"
+          ],
+          "required": true
+        },
+        {
+          "point": "其他流量/日志",
+          "alternatives": [
+            "DNS",
+            "ICMP",
+            "日志",
+            "拒绝"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T06.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T07-01",
+      "type": "拓扑关系理解",
+      "topology_id": "T07",
+      "topology_title": "三区域 NAT 与 PPP 广域网",
+      "vendor": "Cisco",
+      "title": "T07 拓扑关系理解",
+      "question": "在拓扑 T07（三区域 NAT 与 PPP 广域网）中，PC11 访问 SRV 的数据流按物理/逻辑路径依次经过哪些设备与关键接口？请说明返程（如适用）。\n初始状态：拓扑链路均 up，接口按规划配置。\n目标：写出 PC11 到 SRV 的完整转发路径。\n约束：路径必须从源端到目的端完整；写出关键设备与接口。",
+      "device_conditions": "Cisco；三区域 NAT 与 PPP 广域网",
+      "initial_state": "拓扑链路均 up，接口按规划配置。",
+      "goal": "写出 PC11 到 SRV 的完整转发路径。",
+      "constraints": [
+        "路径必须从源端到目的端完整",
+        "写出关键设备与接口"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "起点正确",
+        "终点正确",
+        "经过设备 R1",
+        "经过设备 ISP",
+        "经过设备 R3"
+      ],
+      "gold_answer": "PC11 → R1（G0/0）→ R1 S0/0/0 → ISP S0/0/0 → ISP S0/0/2 → R3 S0/0/0 → R3 G0/2 → SRV（经过 NAT 后源地址转换为 R1 串口公网地址）。",
+      "required_points": [
+        {
+          "point": "起点正确",
+          "alternatives": [
+            "PC11"
+          ],
+          "required": true
+        },
+        {
+          "point": "终点正确",
+          "alternatives": [
+            "SRV"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R1",
+          "alternatives": [
+            "R1"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 ISP",
+          "alternatives": [
+            "ISP"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R3",
+          "alternatives": [
+            "R3"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T07.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T07-02",
+      "type": "连通性分析",
+      "topology_id": "T07",
+      "topology_title": "三区域 NAT 与 PPP 广域网",
+      "vendor": "Cisco",
+      "title": "T07 连通性分析",
+      "question": "按 T07 初始状态，PC21 能访问区域三的 SRV 吗？PC11 呢？请分别说明原因。\n初始状态：R2-ISP 串口未启用 PPP、链路 down；R1 未配置 NAT 且无默认路由。\n目标：分析 PPP 链路未启用与 NAT/路由缺失对两区域的影响。\n约束：分别判断 PC21 和 PC11；指出 PPP 和 NAT 两个问题。",
+      "device_conditions": "Cisco；三区域 NAT 与 PPP 广域网",
+      "initial_state": "R2-ISP 串口未启用 PPP、链路 down；R1 未配置 NAT 且无默认路由。",
+      "goal": "分析 PPP 链路未启用与 NAT/路由缺失对两区域的影响。",
+      "constraints": [
+        "分别判断 PC21 和 PC11",
+        "指出 PPP 和 NAT 两个问题"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "PC21 不通，PPP 未配置",
+        "PC11 不通，NAT/默认路由缺失",
+        "私有地址不可路由"
+      ],
+      "gold_answer": "PC21 不能访问：R2 与 ISP 的串口没有启用 PPP 封装，链路协议 down，区域二没有出口连通性。PC11 也不能访问：虽然 R1 物理链路可通，但 R1 未配置去往 ISP 的默认路由且未配置 NAT，区域内私有地址 192.168.10.0/24 无法在公网侧正确转发/回程。需要 R2 配置 PPP 与认证、R1 配置默认路由和 NAT overload。",
+      "required_points": [
+        {
+          "point": "PC21 不通，PPP 未配置",
+          "alternatives": [
+            "PC21",
+            "PPP",
+            "down",
+            "串口"
+          ],
+          "required": true
+        },
+        {
+          "point": "PC11 不通，NAT/默认路由缺失",
+          "alternatives": [
+            "PC11",
+            "NAT",
+            "默认路由"
+          ],
+          "required": true
+        },
+        {
+          "point": "私有地址不可路由",
+          "alternatives": [
+            "192.168.10.0",
+            "私有地址",
+            "公网"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T07.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T07-03",
+      "type": "冗余场景分析",
+      "topology_id": "T07",
+      "topology_title": "三区域 NAT 与 PPP 广域网",
+      "vendor": "Cisco",
+      "title": "T07 冗余场景分析",
+      "question": "T07 正常配置完成后，若 ISP 的 S0/0/1（连接 R2 的串口）故障，区域一、区域二、区域三之间的访问分别会受到什么影响？\n初始状态：R1 NAT、R2 PPP、各路由器路由均正常，区域二通过 PPP 串口上行。\n目标：分析单条 WAN 串口故障对不同区域的隔离影响。\n约束：分别说明区域一到区域三、区域二到区域三、区域二内部；指出区域二无备份上行。",
+      "device_conditions": "Cisco；三区域 NAT 与 PPP 广域网",
+      "initial_state": "R1 NAT、R2 PPP、各路由器路由均正常，区域二通过 PPP 串口上行。",
+      "goal": "分析单条 WAN 串口故障对不同区域的隔离影响。",
+      "constraints": [
+        "分别说明区域一到区域三、区域二到区域三、区域二内部",
+        "指出区域二无备份上行"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "区域二外部中断",
+        "区域一到区域三不受影响",
+        "区域二内部仍可通",
+        "无备份/建议"
+      ],
+      "gold_answer": "ISP S0/0/1 故障后，区域二到区域三及外部网络中断，区域二成为孤岛（区域二内部 PC21 到 R2 仍可通信）；区域一到区域三的流量仍可经 R1→ISP→R3 正常访问，因为不经过 S0/0/1。若要避免区域二单点，应增加第二条 WAN 链路/备份路由或使用 PPP 备份接口。",
+      "required_points": [
+        {
+          "point": "区域二外部中断",
+          "alternatives": [
+            "区域二",
+            "R2",
+            "中断",
+            "孤岛"
+          ],
+          "required": true
+        },
+        {
+          "point": "区域一到区域三不受影响",
+          "alternatives": [
+            "区域一",
+            "R1",
+            "不受影响",
+            "正常"
+          ],
+          "required": true
+        },
+        {
+          "point": "区域二内部仍可通",
+          "alternatives": [
+            "内部",
+            "PC21",
+            "R2"
+          ],
+          "required": true
+        },
+        {
+          "point": "无备份/建议",
+          "alternatives": [
+            "备份",
+            "单点",
+            "第二条"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T07.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T07-04",
+      "type": "多条件综合判断",
+      "topology_id": "T07",
+      "topology_title": "三区域 NAT 与 PPP 广域网",
+      "vendor": "Cisco",
+      "title": "T07 多条件综合判断",
+      "question": "在 T07 中完成两项配置：① R2 与 ISP 串口使用 PPP 封装并启用 CHAP 认证（用户名 R2、密码 cisco123，两端一致）；② R1 对 192.168.10.0/24 做 NAT 地址复用（PAT）从 S0/0/0 出口，使 PC11 能访问 SRV；假定 R1 已配置默认路由。给出 Cisco 关键命令。\n初始状态：R1/R2 接口 IP 已配，R2 串口未封装，R1 无 NAT 配置。\n目标：配置 PPP CHAP 与 NAT overload。\n约束：CHAP 用户名 R2 密码 cisco123；NAT 使用 ACL 匹配 192.168.10.0/24；NAT inside/outside 接口方向正确；复用出口 S0/0/0 地址。",
+      "device_conditions": "Cisco；三区域 NAT 与 PPP 广域网",
+      "initial_state": "R1/R2 接口 IP 已配，R2 串口未封装，R1 无 NAT 配置。",
+      "goal": "配置 PPP CHAP 与 NAT overload。",
+      "constraints": [
+        "CHAP 用户名 R2 密码 cisco123",
+        "NAT 使用 ACL 匹配 192.168.10.0/24",
+        "NAT inside/outside 接口方向正确",
+        "复用出口 S0/0/0 地址"
+      ],
+      "allowed_variants": [
+        "也可用命名 ACL 或接口复用不同 ACL 编号；CHAP 密码两端一致即可",
+        "PPP 也可启用 PAP 但题目明确要求 CHAP，必须用 ppp authentication chap"
+      ],
+      "acceptance_criteria": [
+        "R2 PPP+CHAP",
+        "NAT inside/outside",
+        "ACL 匹配内网",
+        "NAT overload"
+      ],
+      "gold_answer": "R2: interface Serial0/0/0; encapsulation ppp; ppp authentication chap; exit; username R2 password cisco123\nISP: username R2 password cisco123; interface Serial0/0/1; encapsulation ppp; ppp authentication chap\nR1: interface G0/0; ip nat inside; exit; interface S0/0/0; ip nat outside; exit; access-list 1 permit 192.168.10.0 0.0.0.255; ip nat inside source list 1 interface Serial0/0/0 overload",
+      "required_points": [
+        {
+          "point": "R2 PPP+CHAP",
+          "alternatives": [
+            "encapsulation ppp",
+            "ppp authentication chap",
+            "username R2 password cisco123"
+          ],
+          "required": true
+        },
+        {
+          "point": "NAT inside/outside",
+          "alternatives": [
+            "ip nat inside",
+            "ip nat outside"
+          ],
+          "required": true
+        },
+        {
+          "point": "ACL 匹配内网",
+          "alternatives": [
+            "access-list 1 permit 192.168.10.0",
+            "0.0.0.255"
+          ],
+          "required": true
+        },
+        {
+          "point": "NAT overload",
+          "alternatives": [
+            "ip nat inside source list 1",
+            "overload",
+            "Serial0/0/0"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [
+        {
+          "before": "串口链路 up",
+          "after": "PPP 封装与 CHAP 双向用户名密码"
+        },
+        {
+          "before": "接口 inside/outside 标记",
+          "after": "NAT 转换规则"
+        },
+        {
+          "before": "ACL 匹配 LAN",
+          "after": "NAT overload 规则"
+        }
+      ],
+      "forbidden": [],
+      "source": "09-拓扑场景/T07.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T07-05",
+      "type": "不完整条件识别",
+      "topology_id": "T07",
+      "topology_title": "三区域 NAT 与 PPP 广域网",
+      "vendor": "Cisco",
+      "title": "T07 不完整条件识别",
+      "question": "如果要在 T07 上把区域二也接入公网并实现区域一与区域二互访，目前拓扑图还缺少哪些规划和配置信息？\n初始状态：拓扑与 WAN 串口链路已给出，但未说明区域间路由、NAT 策略和 PPP 认证细节。\n目标：识别双区域 NAT/PPP 方案缺失条件。\n约束：至少 4 项；覆盖路由/ NAT /认证/安全策略。",
+      "device_conditions": "Cisco；三区域 NAT 与 PPP 广域网",
+      "initial_state": "拓扑与 WAN 串口链路已给出，但未说明区域间路由、NAT 策略和 PPP 认证细节。",
+      "goal": "识别双区域 NAT/PPP 方案缺失条件。",
+      "constraints": [
+        "至少 4 项",
+        "覆盖路由/ NAT /认证/安全策略"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "IP 地址池/NAT 方式",
+        "区域互访/VPN",
+        "PPP 认证/IPCP",
+        "路由/安全策略"
+      ],
+      "gold_answer": "还缺：① ISP 侧公网地址池及是否为 R2 做 NAT；② 区域一与区域二互访是走 ISP 公网地址还是建立专线/VPN；③ PPP CHAP/PAP 用户名密码、是否需要 IPCP 地址协商；④ 默认路由和回程路由规划；⑤ NAT 例外/端口映射（如 SRV 发布）；⑥ ACL 安全策略和日志要求。",
+      "required_points": [
+        {
+          "point": "IP 地址池/NAT 方式",
+          "alternatives": [
+            "地址池",
+            "NAT",
+            "公网"
+          ],
+          "required": true
+        },
+        {
+          "point": "区域互访/VPN",
+          "alternatives": [
+            "互访",
+            "VPN",
+            "专线",
+            "ISP"
+          ],
+          "required": true
+        },
+        {
+          "point": "PPP 认证/IPCP",
+          "alternatives": [
+            "CHAP",
+            "PAP",
+            "认证",
+            "IPCP"
+          ],
+          "required": true
+        },
+        {
+          "point": "路由/安全策略",
+          "alternatives": [
+            "默认路由",
+            "回程",
+            "ACL",
+            "端口映射"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T07.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T08-01",
+      "type": "拓扑关系理解",
+      "topology_id": "T08",
+      "topology_title": "双核心 VRRP 高可靠园区网",
+      "vendor": "Huawei",
+      "title": "T08 拓扑关系理解",
+      "question": "在拓扑 T08 中，若所有链路与 VRRP 正常，PC1 访问 PC2 的三层转发经过哪台核心网关？请说明主备角色。\n初始状态：VRRP 正常，VLAN10 主网关为 DSW1，VLAN20 主网关为 DSW2。\n目标：识别负载分担的 VRRP 主备路径。\n约束：写出 VLAN10/VLAN20 主网关；说明 PC1 与 PC2 的网关；说明跨 VLAN 必经核心。",
+      "device_conditions": "Huawei；双核心 VRRP 高可靠园区网",
+      "initial_state": "VRRP 正常，VLAN10 主网关为 DSW1，VLAN20 主网关为 DSW2。",
+      "goal": "识别负载分担的 VRRP 主备路径。",
+      "constraints": [
+        "写出 VLAN10/VLAN20 主网关",
+        "说明 PC1 与 PC2 的网关",
+        "说明跨 VLAN 必经核心"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "VLAN10 主 DSW1",
+        "VLAN20 主 DSW2",
+        "跨核心转发"
+      ],
+      "gold_answer": "PC1（VLAN10）的网关 VIP 192.168.10.254 虚拟 MAC 由 DSW1 主设备响应，所以 PC1 的三层网关在 DSW1；PC2（VLAN20）的 VIP 192.168.20.254 由 DSW2 主设备响应。PC1→PC2 的路径需先从 ACC1 到 DSW1 的 Vlan-interface10，经核心互联（DSW1-DSW2 Trunk 或三层互联）转到 DSW2 的 Vlan-interface20，再到 ACC2/PC2；具体二层路径由 STP 阻塞端口决定。",
+      "required_points": [
+        {
+          "point": "VLAN10 主 DSW1",
+          "alternatives": [
+            "DSW1",
+            "VLAN10",
+            "192.168.10.254"
+          ],
+          "required": true
+        },
+        {
+          "point": "VLAN20 主 DSW2",
+          "alternatives": [
+            "DSW2",
+            "VLAN20",
+            "192.168.20.254"
+          ],
+          "required": true
+        },
+        {
+          "point": "跨核心转发",
+          "alternatives": [
+            "核心",
+            "互联",
+            "DSW1",
+            "DSW2"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T08.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T08-02",
+      "type": "连通性分析",
+      "topology_id": "T08",
+      "topology_title": "双核心 VRRP 高可靠园区网",
+      "vendor": "Huawei",
+      "title": "T08 连通性分析",
+      "question": "按 T08 初始状态，PC1 ping 192.168.10.254（网关 VIP）能否通？配置 VRRP 后通不通？\n初始状态：VLAN/Trunk/STP 已配，VRRP 未配置。\n目标：判断网关 VIP 未配置对业务的影响。\n约束：初始判断；配置 VRRP 后判断；说明 VIP 与主备。",
+      "device_conditions": "Huawei；双核心 VRRP 高可靠园区网",
+      "initial_state": "VLAN/Trunk/STP 已配，VRRP 未配置。",
+      "goal": "判断网关 VIP 未配置对业务的影响。",
+      "constraints": [
+        "初始判断",
+        "配置 VRRP 后判断",
+        "说明 VIP 与主备"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "初始不通",
+        "VRRP 配置后通",
+        "DSW1 主/DSW2 备"
+      ],
+      "gold_answer": "初始不能通：DSW1/DSW2 上都未配置 VRRP，192.168.10.254 不是任何设备接口上的真实地址，ARP 解析不到 VIP。配置 VRRP 后，DSW1 为 VLAN10 主设备持有 VIP 192.168.10.254，PC1 的网关 ARP 解析到 DSW1 的虚拟 MAC，PC1 可以 ping 通网关，并且 DSW1 故障时 DSW2 接管 VIP。",
+      "required_points": [
+        {
+          "point": "初始不通",
+          "alternatives": [
+            "不能通",
+            "不通",
+            "未配置 VRRP"
+          ],
+          "required": true
+        },
+        {
+          "point": "VRRP 配置后通",
+          "alternatives": [
+            "可以通",
+            "能通",
+            "VRRP"
+          ],
+          "required": true
+        },
+        {
+          "point": "DSW1 主/DSW2 备",
+          "alternatives": [
+            "DSW1",
+            "主",
+            "DSW2",
+            "备",
+            "192.168.10.254"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T08.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T08-03",
+      "type": "冗余场景分析",
+      "topology_id": "T08",
+      "topology_title": "双核心 VRRP 高可靠园区网",
+      "vendor": "Huawei",
+      "title": "T08 冗余场景分析",
+      "question": "T08 的 VRRP 正常运行后，若 DSW1 整机断电，VLAN10 和 VLAN20 的网关与访问如何变化？PC1 的通信会中断多久？\n初始状态：VRRP 主备正常：DSW1 是 VLAN10 Master，DSW2 是 VLAN20 Master；两台核心通过 Trunk 互联，STP/MSTP 正常。\n目标：分析核心设备故障后的 VRRP 接管与 STP 重收敛。\n约束：VLAN10 主备切换；VLAN20 是否受影响；说明 STP/Trunk 与切换时延。",
+      "device_conditions": "Huawei；双核心 VRRP 高可靠园区网",
+      "initial_state": "VRRP 主备正常：DSW1 是 VLAN10 Master，DSW2 是 VLAN20 Master；两台核心通过 Trunk 互联，STP/MSTP 正常。",
+      "goal": "分析核心设备故障后的 VRRP 接管与 STP 重收敛。",
+      "constraints": [
+        "VLAN10 主备切换",
+        "VLAN20 是否受影响",
+        "说明 STP/Trunk 与切换时延"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "DSW2 接管 VLAN10 VIP",
+        "Master_Down_Interval",
+        "VLAN20 不中断",
+        "STP 收敛"
+      ],
+      "gold_answer": "DSW1 断电后，VLAN10 的 VRRP 备份 DSW2 在 Master_Down_Interval（约 3×通告间隔，默认约 3 秒）后升为 Master 并接管 VIP 192.168.10.254；DSW2 本身已是 VLAN20 Master，因此 VLAN20 网关不受主备切换影响。DSW1 上联的 ACC1 端口会 down，STP/MSTP 需要重新收敛，ACC1 的 Trunk 冗余端口转为转发；期间 VLAN10 流量有短暂中断（通常数秒到 STP 收敛时间），之后恢复。",
+      "required_points": [
+        {
+          "point": "DSW2 接管 VLAN10 VIP",
+          "alternatives": [
+            "DSW2",
+            "接管",
+            "Master",
+            "192.168.10.254"
+          ],
+          "required": true
+        },
+        {
+          "point": "Master_Down_Interval",
+          "alternatives": [
+            "3 秒",
+            "3秒",
+            "Master_Down_Interval",
+            "超时"
+          ],
+          "required": true
+        },
+        {
+          "point": "VLAN20 不中断",
+          "alternatives": [
+            "VLAN20",
+            "不受影响",
+            "本来就是 DSW2"
+          ],
+          "required": true
+        },
+        {
+          "point": "STP 收敛",
+          "alternatives": [
+            "STP",
+            "MSTP",
+            "收敛",
+            "ACC1"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T08.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T08-04",
+      "type": "多条件综合判断",
+      "topology_id": "T08",
+      "topology_title": "双核心 VRRP 高可靠园区网",
+      "vendor": "Huawei",
+      "title": "T08 多条件综合判断",
+      "question": "在 T08 中配置 VRRP：VLAN10 VIP 为 192.168.10.254，DSW1 主（优先级 120）、DSW2 备（优先级 100）；VLAN20 VIP 为 192.168.20.254，DSW2 主（优先级 120）、DSW1 备（优先级 100）；VRRP 组号与 VLAN ID 对应，且启用抢占。给出 Huawei 关键配置。\n初始状态：VLANIF 接口 IP 尚未配置（假定需同时配置真实接口地址 .253 与 VIP .254）。\n目标：完成双核心 VRRP 主备与负载分担配置。\n约束：VRID 与 VLAN 号一致（10/20）；DSW1 为 VLAN10 主、DSW2 为 VLAN20 主；优先级 120/100；物理接口地址用 .253/24。",
+      "device_conditions": "Huawei；双核心 VRRP 高可靠园区网",
+      "initial_state": "VLANIF 接口 IP 尚未配置（假定需同时配置真实接口地址 .253 与 VIP .254）。",
+      "goal": "完成双核心 VRRP 主备与负载分担配置。",
+      "constraints": [
+        "VRID 与 VLAN 号一致（10/20）",
+        "DSW1 为 VLAN10 主、DSW2 为 VLAN20 主",
+        "优先级 120/100",
+        "物理接口地址用 .253/24"
+      ],
+      "allowed_variants": [
+        "物理接口 IP 只要在同一网段且不与 VIP 冲突即可；抢占默认开启也可显式 `vrrp vrid X preempt-mode`",
+        "也可配置 VRRP 认证和 Track 上行接口，作为加分项"
+      ],
+      "acceptance_criteria": [
+        "VLAN10 VIP/主 DSW1",
+        "VLAN20 VIP/主 DSW2",
+        "VRID 与 VLAN 对应",
+        "接口物理 IP"
+      ],
+      "gold_answer": "DSW1: interface Vlanif10; ip address 192.168.10.253 255.255.255.0; vrrp vrid 10 virtual-ip 192.168.10.254; vrrp vrid 10 priority 120; quit; interface Vlanif20; ip address 192.168.20.253 255.255.255.0; vrrp vrid 20 virtual-ip 192.168.20.254; vrrp vrid 20 priority 100\nDSW2: interface Vlanif10; ip address 192.168.10.252 255.255.255.0; vrrp vrid 10 virtual-ip 192.168.10.254; vrrp vrid 10 priority 100; quit; interface Vlanif20; ip address 192.168.20.252 255.255.255.0; vrrp vrid 20 virtual-ip 192.168.20.254; vrrp vrid 20 priority 120",
+      "required_points": [
+        {
+          "point": "VLAN10 VIP/主 DSW1",
+          "alternatives": [
+            "vrrp vrid 10 virtual-ip 192.168.10.254",
+            "priority 120",
+            "DSW1"
+          ],
+          "required": true
+        },
+        {
+          "point": "VLAN20 VIP/主 DSW2",
+          "alternatives": [
+            "vrrp vrid 20 virtual-ip 192.168.20.254",
+            "DSW2"
+          ],
+          "required": true
+        },
+        {
+          "point": "VRID 与 VLAN 对应",
+          "alternatives": [
+            "vrid 10",
+            "vrid 20"
+          ],
+          "required": true
+        },
+        {
+          "point": "接口物理 IP",
+          "alternatives": [
+            "192.168.10.253",
+            "192.168.20.253",
+            "192.168.10.252",
+            "192.168.20.252"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [
+        {
+          "before": "VLANIF 接口与物理地址",
+          "after": "VRRP 虚拟 IP"
+        },
+        {
+          "before": "VRRP 组号/优先级",
+          "after": "主备角色确认"
+        },
+        {
+          "before": "STP 根桥与 VRRP 主备对齐",
+          "after": "跨核心互通"
+        }
+      ],
+      "forbidden": [],
+      "source": "09-拓扑场景/T08.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T08-05",
+      "type": "不完整条件识别",
+      "topology_id": "T08",
+      "topology_title": "双核心 VRRP 高可靠园区网",
+      "vendor": "Huawei",
+      "title": "T08 不完整条件识别",
+      "question": "要在 T08 上进一步实现“主网关上行链路故障时自动切换”，还需要哪些信息或配置项？\n初始状态：已有 VRRP 主备，但没有上行链路监控和 Track/BFD 规划。\n目标：识别 VRRP 联动上行链路检测的缺失条件。\n约束：至少 4 项；涉及 Track/BFD、优先级、上行接口。",
+      "device_conditions": "Huawei；双核心 VRRP 高可靠园区网",
+      "initial_state": "已有 VRRP 主备，但没有上行链路监控和 Track/BFD 规划。",
+      "goal": "识别 VRRP 联动上行链路检测的缺失条件。",
+      "constraints": [
+        "至少 4 项",
+        "涉及 Track/BFD、优先级、上行接口"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "上行接口/下一跳",
+        "Track/BFD 联动",
+        "优先级差值/抢占延迟",
+        "认证/STP 对齐"
+      ],
+      "gold_answer": "还缺：① 每台核心的上行接口/下一跳及需要监控的对象；② VRRP 与 Track/BFD 联动策略（上行 down 时降低优先级多少）；③ 优先级差值与抢占延迟，避免来回震荡；④ VRRP 认证方式与密码；⑤ 是否需要 VRRP 管理 VRID/虚拟 MAC 监控；⑥ STP 根桥与 VRRP 主备是否对齐、是否需要 iStack/CSS。",
+      "required_points": [
+        {
+          "point": "上行接口/下一跳",
+          "alternatives": [
+            "上行",
+            "接口",
+            "下一跳"
+          ],
+          "required": true
+        },
+        {
+          "point": "Track/BFD 联动",
+          "alternatives": [
+            "Track",
+            "BFD",
+            "联动"
+          ],
+          "required": true
+        },
+        {
+          "point": "优先级差值/抢占延迟",
+          "alternatives": [
+            "优先级",
+            "抢占",
+            "延迟",
+            "震荡"
+          ],
+          "required": true
+        },
+        {
+          "point": "认证/STP 对齐",
+          "alternatives": [
+            "认证",
+            "STP",
+            "根桥",
+            "对齐"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T08.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T09-01",
+      "type": "拓扑关系理解",
+      "topology_id": "T09",
+      "topology_title": "双出口双核心园区综合网",
+      "vendor": "H3C",
+      "title": "T09 拓扑关系理解",
+      "question": "在拓扑 T09（双出口双核心园区综合网）中，PC1 访问 PC5 的数据流按物理/逻辑路径依次经过哪些设备与关键接口？请说明返程（如适用）。\n初始状态：拓扑链路均 up，接口按规划配置。\n目标：写出 PC1 到 PC5 的完整转发路径。\n约束：路径必须从源端到目的端完整；写出关键设备与接口。",
+      "device_conditions": "H3C；双出口双核心园区综合网",
+      "initial_state": "拓扑链路均 up，接口按规划配置。",
+      "goal": "写出 PC1 到 PC5 的完整转发路径。",
+      "constraints": [
+        "路径必须从源端到目的端完整",
+        "写出关键设备与接口"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "起点正确",
+        "终点正确",
+        "经过设备 DSW1",
+        "经过设备 DSW2",
+        "经过设备 ACC1",
+        "经过设备 ACC3"
+      ],
+      "gold_answer": "PC1 → ACC1 → DSW1（VLAN10 网关/VRRP Master）→ DSW1 经 GE1/0/4 → ACC3 → PC5（VLAN30 网关在 DSW1，三层转发在 DSW1 内完成）；如果 DSW1 故障，VLAN10 网关切到 DSW2，流量路径变为 ACC1→DSW2→ACC3→PC5。",
+      "required_points": [
+        {
+          "point": "起点正确",
+          "alternatives": [
+            "PC1"
+          ],
+          "required": true
+        },
+        {
+          "point": "终点正确",
+          "alternatives": [
+            "PC5"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 DSW1",
+          "alternatives": [
+            "DSW1"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 DSW2",
+          "alternatives": [
+            "DSW2"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 ACC1",
+          "alternatives": [
+            "ACC1"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 ACC3",
+          "alternatives": [
+            "ACC3"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T09.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T09-02",
+      "type": "连通性分析",
+      "topology_id": "T09",
+      "topology_title": "双出口双核心园区综合网",
+      "vendor": "H3C",
+      "title": "T09 连通性分析",
+      "question": "按 T09 初始状态，PC1 ping PC5 能否通？PC3 ping PC5 呢？请结合 VLAN 网关与核心链路说明。\n初始状态：VRRP/OSPF 已配置，内网 VLAN10/20/30 网关正常；PC 地址正确。\n目标：判断跨 VLAN 园区内互通性。\n约束：说明 VRRP 主网关；说明跨 VLAN 三层转发；说明 ACC3 双归。",
+      "device_conditions": "H3C；双出口双核心园区综合网",
+      "initial_state": "VRRP/OSPF 已配置，内网 VLAN10/20/30 网关正常；PC 地址正确。",
+      "goal": "判断跨 VLAN 园区内互通性。",
+      "constraints": [
+        "说明 VRRP 主网关",
+        "说明跨 VLAN 三层转发",
+        "说明 ACC3 双归"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "PC1→PC5 可通",
+        "PC3→PC5 可通",
+        "VRRP 网关",
+        "ACC3 双归/STP"
+      ],
+      "gold_answer": "PC1（VLAN10）与 PC5（VLAN30）能通：VLAN10 网关由 DSW1 主用，VLAN30 网关也在 DSW1，三层转发在 DSW1 完成，经 GE1/0/4→ACC3 到达 PC5。PC3（VLAN20）与 PC5（VLAN30）也能通：VLAN20 网关在 DSW2，流量由 DSW2 经核心互联/OSPF 路由到 DSW1 或直接经 DSW2-ACC3 链路到 ACC3；STP 会阻塞 ACC3 的一条上行，但保留另一条上行，不会中断。",
+      "required_points": [
+        {
+          "point": "PC1→PC5 可通",
+          "alternatives": [
+            "能通",
+            "可以通",
+            "DSW1"
+          ],
+          "required": true
+        },
+        {
+          "point": "PC3→PC5 可通",
+          "alternatives": [
+            "能通",
+            "DSW2",
+            "核心"
+          ],
+          "required": true
+        },
+        {
+          "point": "VRRP 网关",
+          "alternatives": [
+            "VRRP",
+            "网关",
+            "VLAN10",
+            "VLAN20",
+            "VLAN30"
+          ],
+          "required": true
+        },
+        {
+          "point": "ACC3 双归/STP",
+          "alternatives": [
+            "ACC3",
+            "双归",
+            "STP",
+            "阻塞"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T09.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T09-03",
+      "type": "冗余场景分析",
+      "topology_id": "T09",
+      "topology_title": "双出口双核心园区综合网",
+      "vendor": "H3C",
+      "title": "T09 冗余场景分析",
+      "question": "T09 中若 DSW1 整机故障，VLAN10/30 的网关和 PC1 访问 PC5、PC1 访问外网分别如何恢复？若 R1 上行 ISP1 故障呢？\n初始状态：DSW1 是 VLAN10/VLAN30 VRRP Master，DSW2 是 VLAN20 Master；R1/R2 为双出口。\n目标：分析核心故障与出口故障的冗余切换。\n约束：说明 VRRP 切换；说明 ACC3 双归/STP；说明双出口切换需要默认路由或策略。",
+      "device_conditions": "H3C；双出口双核心园区综合网",
+      "initial_state": "DSW1 是 VLAN10/VLAN30 VRRP Master，DSW2 是 VLAN20 Master；R1/R2 为双出口。",
+      "goal": "分析核心故障与出口故障的冗余切换。",
+      "constraints": [
+        "说明 VRRP 切换",
+        "说明 ACC3 双归/STP",
+        "说明双出口切换需要默认路由或策略"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "DSW2 接管 VRRP",
+        "ACC3 切换转发",
+        "双出口/默认路由备份",
+        "R1 故障切 R2"
+      ],
+      "gold_answer": "DSW1 故障时：VLAN10/VLAN30 的 VRRP 备设备 DSW2 接管 VIP 192.168.10.254/192.168.30.254；ACC3 双归到 DSW2 的链路从阻塞转为转发，PC1→ACC1→DSW2→ACC3→PC5 恢复，期间有 VRRP/STP 收敛短暂中断。外网方面，若默认路由/出口策略只指向 R1，需有指向 R2 的备份默认路由或动态路由，否则访问外网会中断；若已配置双出口备份，则切到 R2+ISP2。R1 上行故障时，若默认路由主用 R1、备用 R2（或 OSPF 发布默认路由），外网出口切到 R2，内网 VLAN 不受影响。",
+      "required_points": [
+        {
+          "point": "DSW2 接管 VRRP",
+          "alternatives": [
+            "DSW2",
+            "接管",
+            "VRRP",
+            "备份"
+          ],
+          "required": true
+        },
+        {
+          "point": "ACC3 切换转发",
+          "alternatives": [
+            "ACC3",
+            "双归",
+            "STP",
+            "恢复"
+          ],
+          "required": true
+        },
+        {
+          "point": "双出口/默认路由备份",
+          "alternatives": [
+            "默认路由",
+            "R2",
+            "双出口",
+            "备份"
+          ],
+          "required": true
+        },
+        {
+          "point": "R1 故障切 R2",
+          "alternatives": [
+            "R2",
+            "ISP2",
+            "切换"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T09.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T09-04",
+      "type": "多条件综合判断",
+      "topology_id": "T09",
+      "topology_title": "双出口双核心园区综合网",
+      "vendor": "H3C",
+      "title": "T09 多条件综合判断",
+      "question": "在 T09 中为双出口配置默认路由备份：R1 为主出口、R2 为备用出口；核心 DSW1/DSW2 通过 OSPF 学习默认路由，要求 R1 正常时内网流量走 R1，R1 不可达时自动走 R2。请说明关键 H3C 配置思路并给出命令要点。\n初始状态：R1/R2/DSW1/DSW2 之间 OSPF 已运行，内网路由正常；R1/R2 尚未配置默认路由和 OSPF 默认路由发布。\n目标：用默认路由 + OSPF 实现双出口主备。\n约束：R1 为主、R2 为备；使用 OSPF 发布默认路由；备用优先级更低；不能引入大量静态明细路由。",
+      "device_conditions": "H3C；双出口双核心园区综合网",
+      "initial_state": "R1/R2/DSW1/DSW2 之间 OSPF 已运行，内网路由正常；R1/R2 尚未配置默认路由和 OSPF 默认路由发布。",
+      "goal": "用默认路由 + OSPF 实现双出口主备。",
+      "constraints": [
+        "R1 为主、R2 为备",
+        "使用 OSPF 发布默认路由",
+        "备用优先级更低",
+        "不能引入大量静态明细路由"
+      ],
+      "allowed_variants": [
+        "也可用 OSPF 发布默认路由 + 策略路由/浮动静态路由实现，但必须明确主备优先级和故障切换验证",
+        "公网下一跳地址题目未给具体值，可用示例地址但必须说明替换"
+      ],
+      "acceptance_criteria": [
+        "R1 默认路由",
+        "OSPF 默认路由发布",
+        "R2 备用优先级/开销",
+        "核心学习默认路由"
+      ],
+      "gold_answer": "在 R1 上配置去往 ISP1 的默认路由并 `default-route-advertise always`（或按实际 next-hop 条件发布），在 R2 上配置默认路由并设置更高 preference（如 OSPF 引入默认路由时降低优先级）或用 `default-route-advertise` 配合路由策略让 DSW 侧优选 R1；核心 DSW1/DSW2 通过 OSPF 学到默认路由，R1 失效时 R2 的默认路由仍可用。关键命令：R1: ip route-static 0.0.0.0 0 203.0.113.1; ospf 1; default-route-advertise always; R2: ip route-static 0.0.0.0 0 198.51.100.1; ospf 1; default-route-advertise always cost 100（示例公网下一跳按实际替换）。",
+      "required_points": [
+        {
+          "point": "R1 默认路由",
+          "alternatives": [
+            "R1",
+            "0.0.0.0",
+            "默认路由",
+            "ip route-static"
+          ],
+          "required": true
+        },
+        {
+          "point": "OSPF 默认路由发布",
+          "alternatives": [
+            "default-route-advertise",
+            "OSPF",
+            "发布"
+          ],
+          "required": true
+        },
+        {
+          "point": "R2 备用优先级/开销",
+          "alternatives": [
+            "R2",
+            "cost",
+            "preference",
+            "备用"
+          ],
+          "required": true
+        },
+        {
+          "point": "核心学习默认路由",
+          "alternatives": [
+            "DSW1",
+            "DSW2",
+            "OSPF",
+            "默认路由"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [
+        {
+          "before": "R1/R2 上行接口与默认路由",
+          "after": "OSPF 默认路由发布"
+        },
+        {
+          "before": "OSPF 邻居与内网路由",
+          "after": "核心学习默认路由"
+        },
+        {
+          "before": "主备优先级设置",
+          "after": "故障切换验证"
+        }
+      ],
+      "forbidden": [],
+      "source": "09-拓扑场景/T09.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T09-05",
+      "type": "不完整条件识别",
+      "topology_id": "T09",
+      "topology_title": "双出口双核心园区综合网",
+      "vendor": "H3C",
+      "title": "T09 不完整条件识别",
+      "question": "要把 T09 做成可验收的双出口高可靠园区网，目前还缺哪些关键信息？\n初始状态：拓扑/内网 VLAN 已给出，但没有 ISP 地址、出口策略和安全要求。\n目标：识别双出口综合方案缺失条件。\n约束：至少 5 项；覆盖 ISP 地址、NAT、策略、验证指标。",
+      "device_conditions": "H3C；双出口双核心园区综合网",
+      "initial_state": "拓扑/内网 VLAN 已给出，但没有 ISP 地址、出口策略和安全要求。",
+      "goal": "识别双出口综合方案缺失条件。",
+      "constraints": [
+        "至少 5 项",
+        "覆盖 ISP 地址、NAT、策略、验证指标"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "ISP 地址/带宽",
+        "NAT 规划",
+        "主备/负载与策略",
+        "OSPF/BFD/VRRP 联动",
+        "安全/验收指标"
+      ],
+      "gold_answer": "还缺：① ISP1/ISP2 的接口地址、下一跳、带宽和公网地址池；② NAT 由哪台出口设备做、是否双出口都做 NAT 以及地址池；③ 双出口是主备还是负载分担、策略路由需求；④ OSPF 区域/开销/默认路由发布方式与故障检测（BFD/NQA）；⑤ VRRP 与上行链路 Track 联动；⑥ 安全策略/ACL/日志和验收指标（切换时间、丢包率）。",
+      "required_points": [
+        {
+          "point": "ISP 地址/带宽",
+          "alternatives": [
+            "ISP",
+            "公网",
+            "下一跳",
+            "带宽"
+          ],
+          "required": true
+        },
+        {
+          "point": "NAT 规划",
+          "alternatives": [
+            "NAT",
+            "地址池",
+            "出口"
+          ],
+          "required": true
+        },
+        {
+          "point": "主备/负载与策略",
+          "alternatives": [
+            "主备",
+            "负载",
+            "策略路由"
+          ],
+          "required": true
+        },
+        {
+          "point": "OSPF/BFD/VRRP 联动",
+          "alternatives": [
+            "OSPF",
+            "BFD",
+            "NQA",
+            "Track",
+            "VRRP"
+          ],
+          "required": true
+        },
+        {
+          "point": "安全/验收指标",
+          "alternatives": [
+            "ACL",
+            "安全",
+            "切换",
+            "丢包"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T09.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T10-01",
+      "type": "拓扑关系理解",
+      "topology_id": "T10",
+      "topology_title": "多厂商实验平台混合拓扑",
+      "vendor": "Cisco / Huawei / H3C",
+      "title": "T10 拓扑关系理解",
+      "question": "在拓扑 T10（多厂商实验平台混合拓扑）中，PC1 访问 PC2 的数据流按物理/逻辑路径依次经过哪些设备与关键接口？请说明返程（如适用）。\n初始状态：拓扑链路均 up，接口按规划配置。\n目标：写出 PC1 到 PC2 的完整转发路径。\n约束：路径必须从源端到目的端完整；写出关键设备与接口。",
+      "device_conditions": "Cisco / Huawei / H3C；多厂商实验平台混合拓扑",
+      "initial_state": "拓扑链路均 up，接口按规划配置。",
+      "goal": "写出 PC1 到 PC2 的完整转发路径。",
+      "constraints": [
+        "路径必须从源端到目的端完整",
+        "写出关键设备与接口"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "起点正确",
+        "终点正确",
+        "经过设备 R2",
+        "经过设备 R3",
+        "经过设备 R4",
+        "经过设备 SW1"
+      ],
+      "gold_answer": "PC1 → R2（GE0/0/1）→ SW1（R2 经 GE0/0/0 到 Gi0/1，SW1 经 Gi0/2 到 R3 GE0/0/0）→ R3（S1/1）→ R4（S0/1/0）→ R4 Gi0/0 → PC2；其中 SW1 为二层交换，三层转发需 R2/R3/R4 配置 IP 与路由。",
+      "required_points": [
+        {
+          "point": "起点正确",
+          "alternatives": [
+            "PC1"
+          ],
+          "required": true
+        },
+        {
+          "point": "终点正确",
+          "alternatives": [
+            "PC2"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R2",
+          "alternatives": [
+            "R2"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R3",
+          "alternatives": [
+            "R3"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R4",
+          "alternatives": [
+            "R4"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 SW1",
+          "alternatives": [
+            "SW1"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T10.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T10-02",
+      "type": "连通性分析",
+      "topology_id": "T10",
+      "topology_title": "多厂商实验平台混合拓扑",
+      "vendor": "Cisco / Huawei / H3C",
+      "title": "T10 连通性分析",
+      "question": "按 T10 初始状态，PC1 ping PC2 能否通？如果只在 R4 上配置了接口 IP 和去往 PC1 的静态路由，但 R2/R3 没有配置任何 IP/路由，结果如何？\n初始状态：初始无 IP、无路由；变体：仅 R4 配置接口 IP 与静态路由。\n目标：说明多厂商平台中三层配置方向与端到端连通条件。\n约束：区分二层与三层；说明只有单台路由器配置不够。",
+      "device_conditions": "Cisco / Huawei / H3C；多厂商实验平台混合拓扑",
+      "initial_state": "初始无 IP、无路由；变体：仅 R4 配置接口 IP 与静态路由。",
+      "goal": "说明多厂商平台中三层配置方向与端到端连通条件。",
+      "constraints": [
+        "区分二层与三层",
+        "说明只有单台路由器配置不够"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "初始不通",
+        "缺少接口 IP/路由",
+        "SW1 仅二层",
+        "需端到端逐段配置"
+      ],
+      "gold_answer": "初始不能通：PC1/PC2 没有 IP，R2/R3/R4 接口未配置 IP 也没有路由，SW1 只是二层转发，无法形成端到端通信。即使只在 R4 配置接口 IP 和去往 PC1 的静态路由，R2/R3 接口仍未 up/无 IP，SW1 上联到 R3 的路径无法承载三层报文，去程 PC1→R2 无 IP 无法发送，回程也无法到达，所以仍不通。需要沿路径逐段配置接口 IP、启用路由（静态或动态）并配置 PC 地址/网关。",
+      "required_points": [
+        {
+          "point": "初始不通",
+          "alternatives": [
+            "不能通",
+            "不通"
+          ],
+          "required": true
+        },
+        {
+          "point": "缺少接口 IP/路由",
+          "alternatives": [
+            "IP",
+            "路由",
+            "网关"
+          ],
+          "required": true
+        },
+        {
+          "point": "SW1 仅二层",
+          "alternatives": [
+            "二层",
+            "VLAN",
+            "透明",
+            "SW1"
+          ],
+          "required": true
+        },
+        {
+          "point": "需端到端逐段配置",
+          "alternatives": [
+            "逐段",
+            "每台",
+            "R2",
+            "R3",
+            "R4"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T10.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T10-03",
+      "type": "冗余场景分析",
+      "topology_id": "T10",
+      "topology_title": "多厂商实验平台混合拓扑",
+      "vendor": "Cisco / Huawei / H3C",
+      "title": "T10 冗余场景分析",
+      "question": "T10 中若 SW1 与 R3 之间的 Gi0/2—GE0/0/0 链路损坏，PC1 与 PC2 的连通性会怎样？该拓扑是否存在冗余路径？\n初始状态：所有设备已正确配置 IP 和静态路由，业务正常。\n目标：分析混合拓扑单链路故障与冗余缺失。\n约束：说明断链影响；指出无冗余；提出改进方向。",
+      "device_conditions": "Cisco / Huawei / H3C；多厂商实验平台混合拓扑",
+      "initial_state": "所有设备已正确配置 IP 和静态路由，业务正常。",
+      "goal": "分析混合拓扑单链路故障与冗余缺失。",
+      "constraints": [
+        "说明断链影响",
+        "指出无冗余",
+        "提出改进方向"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "断链导致 PC1-PC2 中断",
+        "本地段仍可达",
+        "无冗余/单点",
+        "改进"
+      ],
+      "gold_answer": "Gi0/2—GE0/0/0 是 SW1 连接 R3/右半拓扑的唯一链路，断链后 PC1 与 PC2 之间所有流量中断（PC1 到 R2 本地段仍可达，PC2 到 R4 本地段仍可达）。拓扑没有冗余链路，SW1、R3-R4 串行链路均为单点；改进可增加冗余链路/双上联、在关键路由器间增加备份路径并配置动态路由。",
+      "required_points": [
+        {
+          "point": "断链导致 PC1-PC2 中断",
+          "alternatives": [
+            "中断",
+            "不通",
+            "唯一链路"
+          ],
+          "required": true
+        },
+        {
+          "point": "本地段仍可达",
+          "alternatives": [
+            "PC1",
+            "R2",
+            "PC2",
+            "R4",
+            "本地"
+          ],
+          "required": true
+        },
+        {
+          "point": "无冗余/单点",
+          "alternatives": [
+            "无冗余",
+            "单点",
+            "单链路"
+          ],
+          "required": true
+        },
+        {
+          "point": "改进",
+          "alternatives": [
+            "冗余",
+            "双上联",
+            "动态路由"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T10.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T10-04",
+      "type": "多条件综合判断",
+      "topology_id": "T10",
+      "topology_title": "多厂商实验平台混合拓扑",
+      "vendor": "Cisco / Huawei / H3C",
+      "title": "T10 多条件综合判断",
+      "question": "在 T10 中，假定 R2 与 SW1 侧已配置好 192.168.10.0/24 和 10.0.23.0/30，现需在 R4（Cisco IOS）上配置接口 IP：Gi0/0=192.168.20.254/24，S0/1/0=10.0.34.2/30，并添加回程静态路由，使 PC2（192.168.20.10，网关 192.168.20.254）能访问 192.168.10.0/24（下一跳经 R3 10.0.34.1；假定 R3 已有转发路由）。给出 Cisco 命令。\n初始状态：R4 空配置；R3 的 S1/1 已配置 10.0.34.1/30 并可转发 192.168.10.0/24。\n目标：在多厂商环境中配置 Cisco 接口 IP 与回程静态路由。\n约束：Gi0/0 为 192.168.20.254/24；S0/1/0 为 10.0.34.2/30；静态路由去往 192.168.10.0/24 下一跳 10.0.34.1；接口 no shutdown。",
+      "device_conditions": "Cisco / Huawei / H3C；多厂商实验平台混合拓扑",
+      "initial_state": "R4 空配置；R3 的 S1/1 已配置 10.0.34.1/30 并可转发 192.168.10.0/24。",
+      "goal": "在多厂商环境中配置 Cisco 接口 IP 与回程静态路由。",
+      "constraints": [
+        "Gi0/0 为 192.168.20.254/24",
+        "S0/1/0 为 10.0.34.2/30",
+        "静态路由去往 192.168.10.0/24 下一跳 10.0.34.1",
+        "接口 no shutdown"
+      ],
+      "allowed_variants": [
+        "接口名可用 `Gi0/0`/`S0/1/0` 缩写",
+        "静态路由也可写成 `ip route 192.168.10.0 255.255.255.0 Serial0/1/0 10.0.34.1` 等价形式"
+      ],
+      "acceptance_criteria": [
+        "Gi0/0 IP",
+        "S0/1/0 IP",
+        "no shutdown",
+        "静态路由"
+      ],
+      "gold_answer": "enable\nconfigure terminal\ninterface GigabitEthernet0/0\n ip address 192.168.20.254 255.255.255.0\n no shutdown\ninterface Serial0/1/0\n ip address 10.0.34.2 255.255.255.252\n no shutdown\nip route 192.168.10.0 255.255.255.0 10.0.34.1\nend\nwrite memory",
+      "required_points": [
+        {
+          "point": "Gi0/0 IP",
+          "alternatives": [
+            "192.168.20.254",
+            "255.255.255.0",
+            "GigabitEthernet0/0"
+          ],
+          "required": true
+        },
+        {
+          "point": "S0/1/0 IP",
+          "alternatives": [
+            "10.0.34.2",
+            "255.255.255.252",
+            "Serial0/1/0"
+          ],
+          "required": true
+        },
+        {
+          "point": "no shutdown",
+          "alternatives": [
+            "no shutdown"
+          ],
+          "required": true
+        },
+        {
+          "point": "静态路由",
+          "alternatives": [
+            "ip route 192.168.10.0 255.255.255.0 10.0.34.1"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [
+        {
+          "before": "接口 IP 配置",
+          "after": "接口 no shutdown"
+        },
+        {
+          "before": "直连下一跳可达",
+          "after": "静态路由生效"
+        },
+        {
+          "before": "PC 网关配置",
+          "after": "端到端连通"
+        }
+      ],
+      "forbidden": [],
+      "source": "09-拓扑场景/T10.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T10-05",
+      "type": "不完整条件识别",
+      "topology_id": "T10",
+      "topology_title": "多厂商实验平台混合拓扑",
+      "vendor": "Cisco / Huawei / H3C",
+      "title": "T10 不完整条件识别",
+      "question": "初次搭建 T10 的多厂商实验平台时，仅凭拓扑图还缺哪些实验环境信息？\n初始状态：拓扑只画出了设备名、接口和链路，没有给出平台与镜像细节。\n目标：识别多厂商平台搭建所需缺失信息。\n约束：至少 4 项；涉及模拟器、镜像、console、线缆、IP 规划。",
+      "device_conditions": "Cisco / Huawei / H3C；多厂商实验平台混合拓扑",
+      "initial_state": "拓扑只画出了设备名、接口和链路，没有给出平台与镜像细节。",
+      "goal": "识别多厂商平台搭建所需缺失信息。",
+      "constraints": [
+        "至少 4 项",
+        "涉及模拟器、镜像、console、线缆、IP 规划"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "模拟器/镜像",
+        "console/账号",
+        "线缆/接口映射",
+        "IP/路由规划与保存"
+      ],
+      "gold_answer": "还缺：① 模拟器平台（EVE-NG/eNSP/Packet Tracer）及各设备镜像版本；② 设备厂商/型号与接口命名规则对应关系；③ 每台设备的 console/远程登录方式、端口和账号密码；④ 线缆类型（以太网/串口）与接口连线表；⑤ IP 地址、VLAN、路由协议规划；⑥ 配置保存/恢复方式（如 Cisco write memory、Huawei save、H3C save force）。",
+      "required_points": [
+        {
+          "point": "模拟器/镜像",
+          "alternatives": [
+            "模拟器",
+            "EVE",
+            "eNSP",
+            "Packet Tracer",
+            "镜像"
+          ],
+          "required": true
+        },
+        {
+          "point": "console/账号",
+          "alternatives": [
+            "console",
+            "CRT",
+            "端口",
+            "账号"
+          ],
+          "required": true
+        },
+        {
+          "point": "线缆/接口映射",
+          "alternatives": [
+            "线缆",
+            "接口",
+            "串口",
+            "映射"
+          ],
+          "required": true
+        },
+        {
+          "point": "IP/路由规划与保存",
+          "alternatives": [
+            "IP",
+            "VLAN",
+            "路由",
+            "保存"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T10.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T11-01",
+      "type": "拓扑关系理解",
+      "topology_id": "T11",
+      "topology_title": "企业总部—分支 WAN 网络",
+      "vendor": "Cisco",
+      "title": "T11 拓扑关系理解",
+      "question": "在拓扑 T11（企业总部—分支 WAN 网络）中，PC1 访问 PC2 的数据流按物理/逻辑路径依次经过哪些设备与关键接口？请说明返程（如适用）。\n初始状态：拓扑链路均 up，接口按规划配置。\n目标：写出 PC1 到 PC2 的完整转发路径。\n约束：路径必须从源端到目的端完整；写出关键设备与接口。",
+      "device_conditions": "Cisco；企业总部—分支 WAN 网络",
+      "initial_state": "拓扑链路均 up，接口按规划配置。",
+      "goal": "写出 PC1 到 PC2 的完整转发路径。",
+      "constraints": [
+        "路径必须从源端到目的端完整",
+        "写出关键设备与接口"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "起点正确",
+        "终点正确",
+        "经过设备 R1",
+        "经过设备 R2",
+        "经过设备 SW1",
+        "经过设备 SW2"
+      ],
+      "gold_answer": "PC1 → SW1 → R1（G0/0）→ R1 S0/0/0 → R2 S0/0/0 → R2 G0/0 → SW2 → PC2。",
+      "required_points": [
+        {
+          "point": "起点正确",
+          "alternatives": [
+            "PC1"
+          ],
+          "required": true
+        },
+        {
+          "point": "终点正确",
+          "alternatives": [
+            "PC2"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R1",
+          "alternatives": [
+            "R1"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 R2",
+          "alternatives": [
+            "R2"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 SW1",
+          "alternatives": [
+            "SW1"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 SW2",
+          "alternatives": [
+            "SW2"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T11.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T11-02",
+      "type": "连通性分析",
+      "topology_id": "T11",
+      "topology_title": "企业总部—分支 WAN 网络",
+      "vendor": "Cisco",
+      "title": "T11 连通性分析",
+      "question": "按 T11 初始状态，PC1 ping 192.168.20.10（PC2）能否通？若只在 R1 上加一条去往 192.168.20.0/24 的静态路由，能通吗？\n初始状态：接口 IP 已配置，无路由；变体：仅 R1 添加去往分支的静态路由。\n目标：判断往返路由完整性。\n约束：说明初始无路由；说明回程路由缺失。",
+      "device_conditions": "Cisco；企业总部—分支 WAN 网络",
+      "initial_state": "接口 IP 已配置，无路由；变体：仅 R1 添加去往分支的静态路由。",
+      "goal": "判断往返路由完整性。",
+      "constraints": [
+        "说明初始无路由",
+        "说明回程路由缺失"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "初始不通",
+        "R1 缺去程路由",
+        "R2 缺回程路由",
+        "建议 OSPF/双向静态路由"
+      ],
+      "gold_answer": "初始不能通：R1 没有去往 192.168.20.0/24 的路由，报文在 R1 无法转发；R2 也没有回程去往 192.168.10.0/24 的路由。只在 R1 加静态路由仍不能通，因为 echo request 能到 R2，但 R2 不知道如何返回 192.168.10.0/24，回程被丢弃；必须在 R2 配置回程静态路由或在两台路由器上启用 OSPF 互相学习网段。",
+      "required_points": [
+        {
+          "point": "初始不通",
+          "alternatives": [
+            "不能通",
+            "不通"
+          ],
+          "required": true
+        },
+        {
+          "point": "R1 缺去程路由",
+          "alternatives": [
+            "R1",
+            "192.168.20.0",
+            "去程"
+          ],
+          "required": true
+        },
+        {
+          "point": "R2 缺回程路由",
+          "alternatives": [
+            "R2",
+            "回程",
+            "192.168.10.0"
+          ],
+          "required": true
+        },
+        {
+          "point": "建议 OSPF/双向静态路由",
+          "alternatives": [
+            "OSPF",
+            "回程",
+            "双向",
+            "静态路由"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T11.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T11-03",
+      "type": "冗余场景分析",
+      "topology_id": "T11",
+      "topology_title": "企业总部—分支 WAN 网络",
+      "vendor": "Cisco",
+      "title": "T11 冗余场景分析",
+      "question": "T11 配置 OSPF 后总部与分支正常互通。若 R1-R2 的 WAN 串口链路故障，会影响哪些业务？如果总部还有 Internet 出口，如何让分支通过总部上网？\n初始状态：R1-R2 OSPF area 0 正常，总部 LAN 与分支 LAN 互通；尚无分支默认路由方案。\n目标：分析 WAN 故障影响并说明分支默认路由思路。\n约束：说明总部本地与分支的影响；说明分支默认路由指向总部；说明总部需要 NAT 才能上网。",
+      "device_conditions": "Cisco；企业总部—分支 WAN 网络",
+      "initial_state": "R1-R2 OSPF area 0 正常，总部 LAN 与分支 LAN 互通；尚无分支默认路由方案。",
+      "goal": "分析 WAN 故障影响并说明分支默认路由思路。",
+      "constraints": [
+        "说明总部本地与分支的影响",
+        "说明分支默认路由指向总部",
+        "说明总部需要 NAT 才能上网"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "跨站中断",
+        "本地业务不受影响",
+        "分支默认路由",
+        "总部 NAT"
+      ],
+      "gold_answer": "WAN 链路故障后，总部 PC1/SRV 与分支 PC2 之间的跨站流量中断；总部内网 PC1 访问 SRV 不受影响，分支内 PC2 访问本地网关不受影响。若希望分支通过总部 Internet 出口上网，可在 R2 上配置默认路由指向 WAN 对端 10.0.0.1（或通过 OSPF 从总部学习默认路由），R1 上配置默认路由指向 ISP 并对 192.168.20.0/24 做 NAT（若总部已有默认路由和 NAT，需确保分支流量被允许）。",
+      "required_points": [
+        {
+          "point": "跨站中断",
+          "alternatives": [
+            "中断",
+            "不通",
+            "WAN"
+          ],
+          "required": true
+        },
+        {
+          "point": "本地业务不受影响",
+          "alternatives": [
+            "总部",
+            "SRV",
+            "本地",
+            "PC1"
+          ],
+          "required": true
+        },
+        {
+          "point": "分支默认路由",
+          "alternatives": [
+            "默认路由",
+            "R2",
+            "10.0.0.1",
+            "OSPF"
+          ],
+          "required": true
+        },
+        {
+          "point": "总部 NAT",
+          "alternatives": [
+            "NAT",
+            "总部",
+            "出口"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T11.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T11-04",
+      "type": "多条件综合判断",
+      "topology_id": "T11",
+      "topology_title": "企业总部—分支 WAN 网络",
+      "vendor": "Cisco",
+      "title": "T11 多条件综合判断",
+      "question": "在 T11 中用 OSPF area 0 使总部与分支 LAN 互通：要求 R1、R2 都运行 OSPF，宣告 LAN 和 WAN 网段，不配置静态明细路由。给出 Cisco 关键配置。\n初始状态：接口 IP 已配，无路由协议。\n目标：配置 Cisco OSPF 使两端 LAN 互通。\n约束：单区域 area 0；R1、R2 都运行 OSPF；宣告 LAN 和 WAN 网段。",
+      "device_conditions": "Cisco；企业总部—分支 WAN 网络",
+      "initial_state": "接口 IP 已配，无路由协议。",
+      "goal": "配置 Cisco OSPF 使两端 LAN 互通。",
+      "constraints": [
+        "单区域 area 0",
+        "R1、R2 都运行 OSPF",
+        "宣告 LAN 和 WAN 网段"
+      ],
+      "allowed_variants": [
+        "可指定 router-id 或使用 `network 0.0.0.0 255.255.255.255 area 0` 简便宣告，但必须确保正确接口参与",
+        "也可用静态路由双向配置，但本题要求 OSPF"
+      ],
+      "acceptance_criteria": [
+        "R1 OSPF/area0",
+        "R2 OSPF/area0",
+        "WAN 网段宣告"
+      ],
+      "gold_answer": "R1: router ospf 1; network 192.168.10.0 0.0.0.255 area 0; network 10.0.0.0 0.0.0.3 area 0\nR2: router ospf 1; network 192.168.20.0 0.0.0.255 area 0; network 10.0.0.0 0.0.0.3 area 0",
+      "required_points": [
+        {
+          "point": "R1 OSPF/area0",
+          "alternatives": [
+            "router ospf 1",
+            "192.168.10.0",
+            "area 0"
+          ],
+          "required": true
+        },
+        {
+          "point": "R2 OSPF/area0",
+          "alternatives": [
+            "R2",
+            "192.168.20.0",
+            "area 0"
+          ],
+          "required": true
+        },
+        {
+          "point": "WAN 网段宣告",
+          "alternatives": [
+            "10.0.0.0",
+            "0.0.0.3",
+            "area 0"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [
+        {
+          "before": "接口 IP/物理 up",
+          "after": "OSPF 邻居建立"
+        },
+        {
+          "before": "OSPF 进程与 area 0 宣告",
+          "after": "路由学习"
+        },
+        {
+          "before": "双端 LAN 宣告",
+          "after": "PC 端到端互通"
+        }
+      ],
+      "forbidden": [],
+      "source": "09-拓扑场景/T11.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T11-05",
+      "type": "不完整条件识别",
+      "topology_id": "T11",
+      "topology_title": "企业总部—分支 WAN 网络",
+      "vendor": "Cisco",
+      "title": "T11 不完整条件识别",
+      "question": "如果要在 T11 基础上增加分支通过总部上网并保证总部服务器可被分支访问，还缺哪些信息？\n初始状态：总部/分支 LAN 与 WAN 地址已给，未给 ISP 和 NAT 规划。\n目标：识别总部出口与分支上网方案的缺失条件。\n约束：至少 4 项；涉及 ISP、NAT、DNS/路由、安全。",
+      "device_conditions": "Cisco；企业总部—分支 WAN 网络",
+      "initial_state": "总部/分支 LAN 与 WAN 地址已给，未给 ISP 和 NAT 规划。",
+      "goal": "识别总部出口与分支上网方案的缺失条件。",
+      "constraints": [
+        "至少 4 项",
+        "涉及 ISP、NAT、DNS/路由、安全"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "ISP/公网地址",
+        "NAT 规划",
+        "分支默认路由/路由发布",
+        "DNS/ACL/VPN"
+      ],
+      "gold_answer": "还缺：① 总部 Internet 出口接口、ISP 下一跳和公网地址；② NAT 地址池/是否复用接口地址、哪些网段允许上网；③ 分支默认路由如何学习（静态或 OSPF 发布默认路由）；④ 总部服务器是否需要对分支发布 DNS/端口映射；⑤ ACL/防火墙安全策略；⑥ 是否需要 WAN 备份链路或 VPN。",
+      "required_points": [
+        {
+          "point": "ISP/公网地址",
+          "alternatives": [
+            "ISP",
+            "公网",
+            "下一跳",
+            "默认路由"
+          ],
+          "required": true
+        },
+        {
+          "point": "NAT 规划",
+          "alternatives": [
+            "NAT",
+            "地址池",
+            "复用",
+            "网段"
+          ],
+          "required": true
+        },
+        {
+          "point": "分支默认路由/路由发布",
+          "alternatives": [
+            "默认路由",
+            "OSPF",
+            "发布"
+          ],
+          "required": true
+        },
+        {
+          "point": "DNS/ACL/VPN",
+          "alternatives": [
+            "DNS",
+            "端口映射",
+            "ACL",
+            "VPN",
+            "安全"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T11.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T12-01",
+      "type": "拓扑关系理解",
+      "topology_id": "T12",
+      "topology_title": "单臂路由 DHCP 与 DNS 网络",
+      "vendor": "Huawei",
+      "title": "T12 拓扑关系理解",
+      "question": "在拓扑 T12（单臂路由 DHCP 与 DNS 网络）中，从 PC1 到 SRV 的数据流按物理链路依次经过哪些设备和接口？\n初始状态：拓扑链路均 up。\n目标：写出 PC1 到 SRV 的物理路径。\n约束：按链路顺序写出设备；写出接口。",
+      "device_conditions": "Huawei；单臂路由 DHCP 与 DNS 网络",
+      "initial_state": "拓扑链路均 up。",
+      "goal": "写出 PC1 到 SRV 的物理路径。",
+      "constraints": [
+        "按链路顺序写出设备",
+        "写出接口"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "起点正确",
+        "终点正确",
+        "经过设备 SW1",
+        "接口 eth0 或 GE0/0/2",
+        "接口 GE0/0/4 或 eth0"
+      ],
+      "gold_answer": "物理路径：PC1 → SW1 → SRV。涉及链路接口：PC1(eth0)—SW1(GE0/0/2)；SW1(GE0/0/4)—SRV(eth0)。",
+      "required_points": [
+        {
+          "point": "起点正确",
+          "alternatives": [
+            "PC1"
+          ],
+          "required": true
+        },
+        {
+          "point": "终点正确",
+          "alternatives": [
+            "SRV"
+          ],
+          "required": true
+        },
+        {
+          "point": "经过设备 SW1",
+          "alternatives": [
+            "SW1"
+          ],
+          "required": true
+        },
+        {
+          "point": "接口 eth0 或 GE0/0/2",
+          "alternatives": [
+            "eth0",
+            "GE0/0/2"
+          ],
+          "required": true
+        },
+        {
+          "point": "接口 GE0/0/4 或 eth0",
+          "alternatives": [
+            "GE0/0/4",
+            "eth0"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T12.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T12-02",
+      "type": "连通性分析",
+      "topology_id": "T12",
+      "topology_title": "单臂路由 DHCP 与 DNS 网络",
+      "vendor": "Huawei",
+      "title": "T12 连通性分析",
+      "question": "按 T12 初始状态，PC1 开机能否获取 IP 地址？PC2 呢？请说明缺少哪些配置。\n初始状态：SW1 VLAN/Trunk 已配置；R1 未配置子接口与 DHCP。\n目标：判断 DHCP 场景初始连通性。\n约束：说明 DHCP 服务器未配置；说明单臂路由子接口缺失。",
+      "device_conditions": "Huawei；单臂路由 DHCP 与 DNS 网络",
+      "initial_state": "SW1 VLAN/Trunk 已配置；R1 未配置子接口与 DHCP。",
+      "goal": "判断 DHCP 场景初始连通性。",
+      "constraints": [
+        "说明 DHCP 服务器未配置",
+        "说明单臂路由子接口缺失"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "PC1 获取不到",
+        "PC2 获取不到",
+        "缺子接口/网关",
+        "缺 DHCP 地址池"
+      ],
+      "gold_answer": "PC1、PC2 都获取不到 IP。虽然 SW1 的 VLAN、access 和 Trunk 正常，但 R1 上没有创建 VLAN10/VLAN20 的单臂路由子接口（GE0/0/0.10/.20），也没有配置 dot1q termination、网关地址和 DHCP 地址池，DHCP Discover 广播无法得到响应。需要配置 R1 子接口和 DHCP 服务后 PC 才能通过 DHCP 获取地址。",
+      "required_points": [
+        {
+          "point": "PC1 获取不到",
+          "alternatives": [
+            "获取不到",
+            "不能获取",
+            "不能"
+          ],
+          "required": true
+        },
+        {
+          "point": "PC2 获取不到",
+          "alternatives": [
+            "PC2",
+            "同样",
+            "获取不到"
+          ],
+          "required": true
+        },
+        {
+          "point": "缺子接口/网关",
+          "alternatives": [
+            "子接口",
+            "dot1q",
+            "GE0/0/0.10",
+            "GE0/0/0.20"
+          ],
+          "required": true
+        },
+        {
+          "point": "缺 DHCP 地址池",
+          "alternatives": [
+            "DHCP",
+            "地址池",
+            "dhcp select"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T12.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T12-03",
+      "type": "冗余场景分析",
+      "topology_id": "T12",
+      "topology_title": "单臂路由 DHCP 与 DNS 网络",
+      "vendor": "Huawei",
+      "title": "T12 冗余场景分析",
+      "question": "T12 正常后若 R1 的 GE0/0/0 物理接口 down，PC1/PC2 会怎样？若只有 VLAN10 的 DHCP 地址池地址耗尽、VLAN20 正常，结果如何？\n初始状态：单臂路由与 DHCP 正常，PC1/PC2 已通过 DHCP 取得地址，R1 接 SW1 的物理口 up。\n目标：分析单臂链路故障与地址池耗尽的影响范围。\n约束：分别分析物理链路故障和 VLAN20 正常；区分地址池耗尽。",
+      "device_conditions": "Huawei；单臂路由 DHCP 与 DNS 网络",
+      "initial_state": "单臂路由与 DHCP 正常，PC1/PC2 已通过 DHCP 取得地址，R1 接 SW1 的物理口 up。",
+      "goal": "分析单臂链路故障与地址池耗尽的影响范围。",
+      "constraints": [
+        "分别分析物理链路故障和 VLAN20 正常",
+        "区分地址池耗尽"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "物理口 down 全断",
+        "地址池耗尽影响 VLAN10 新主机",
+        "VLAN20 不受影响/已有租约"
+      ],
+      "gold_answer": "GE0/0/0 down 后，R1 的两个子接口都失效，VLAN10/VLAN20 的网关、DHCP 和 DNS 转发全部中断，PC1/PC2 都无法访问网关和外部网络（已获取的地址在租期内可能仍在，但网关不可达）。如果仅 VLAN10 地址池耗尽，新接入的 VLAN10 主机无法获取地址，但已有租约和 PC2（VLAN20）业务不受影响；应扩大地址池/缩短租期或检查静态地址冲突。",
+      "required_points": [
+        {
+          "point": "物理口 down 全断",
+          "alternatives": [
+            "全部中断",
+            "网关",
+            "PC1",
+            "PC2",
+            "GE0/0/0"
+          ],
+          "required": true
+        },
+        {
+          "point": "地址池耗尽影响 VLAN10 新主机",
+          "alternatives": [
+            "VLAN10",
+            "地址池",
+            "耗尽",
+            "新接入"
+          ],
+          "required": true
+        },
+        {
+          "point": "VLAN20 不受影响/已有租约",
+          "alternatives": [
+            "VLAN20",
+            "不受影响",
+            "已有租约"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T12.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T12-04",
+      "type": "多条件综合判断",
+      "topology_id": "T12",
+      "topology_title": "单臂路由 DHCP 与 DNS 网络",
+      "vendor": "Huawei",
+      "title": "T12 多条件综合判断",
+      "question": "在 T12 中完成 R1 的单臂路由和 DHCP：创建 GE0/0/0.10/20 子接口，分别终结 VLAN10/20、配置网关 192.168.10.254/24 和 192.168.20.254/24，并为两个网段启用接口地址池 DHCP，DNS 服务器 192.168.10.200。给出 Huawei 关键配置。\n初始状态：R1 物理口 up，SW1 Trunk 允许 VLAN10/20，R1 尚无子接口和 DHCP 配置。\n目标：配置单臂路由子接口和 DHCP 服务。\n约束：子接口终结对应 VLAN；网关地址 .254；PC1/PC2 自动获取 IP；DNS=192.168.10.200。",
+      "device_conditions": "Huawei；单臂路由 DHCP 与 DNS 网络",
+      "initial_state": "R1 物理口 up，SW1 Trunk 允许 VLAN10/20，R1 尚无子接口和 DHCP 配置。",
+      "goal": "配置单臂路由子接口和 DHCP 服务。",
+      "constraints": [
+        "子接口终结对应 VLAN",
+        "网关地址 .254",
+        "PC1/PC2 自动获取 IP",
+        "DNS=192.168.10.200"
+      ],
+      "allowed_variants": [
+        "ARP 广播开启 `arp broadcast enable` 在部分 VRP 版本子接口必需，必须保留",
+        "也可用全局地址池 + `dhcp select global`，但需额外配置网关/网段，答案等价即可"
+      ],
+      "acceptance_criteria": [
+        "VLAN10 子接口",
+        "VLAN20 子接口",
+        "DHCP 接口地址池",
+        "DNS 配置"
+      ],
+      "gold_answer": "system-view\ninterface GigabitEthernet0/0/0.10\n dot1q termination vid 10\n ip address 192.168.10.254 255.255.255.0\n arp broadcast enable\n dhcp select interface\n dhcp server dns-list 192.168.10.200\nquit\ninterface GigabitEthernet0/0/0.20\n dot1q termination vid 20\n ip address 192.168.20.254 255.255.255.0\n arp broadcast enable\n dhcp select interface\n dhcp server dns-list 192.168.10.200\nquit",
+      "required_points": [
+        {
+          "point": "VLAN10 子接口",
+          "alternatives": [
+            "GE0/0/0.10",
+            "dot1q termination vid 10",
+            "192.168.10.254"
+          ],
+          "required": true
+        },
+        {
+          "point": "VLAN20 子接口",
+          "alternatives": [
+            "GE0/0/0.20",
+            "dot1q termination vid 20",
+            "192.168.20.254"
+          ],
+          "required": true
+        },
+        {
+          "point": "DHCP 接口地址池",
+          "alternatives": [
+            "dhcp select interface"
+          ],
+          "required": true
+        },
+        {
+          "point": "DNS 配置",
+          "alternatives": [
+            "dhcp server dns-list 192.168.10.200"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [
+        {
+          "before": "SW1 Trunk 放行 VLAN10/20",
+          "after": "R1 子接口 dot1q 终结"
+        },
+        {
+          "before": "子接口 IP 网关",
+          "after": "DHCP 地址池/接口模式"
+        },
+        {
+          "before": "DNS 列表",
+          "after": "PC 自动获取与解析"
+        }
+      ],
+      "forbidden": [],
+      "source": "09-拓扑场景/T12.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    },
+    {
+      "id": "TOP-T12-05",
+      "type": "不完整条件识别",
+      "topology_id": "T12",
+      "topology_title": "单臂路由 DHCP 与 DNS 网络",
+      "vendor": "Huawei",
+      "title": "T12 不完整条件识别",
+      "question": "要把 T12 扩展为多 VLAN DHCP 并保证 DHCP 安全，目前还缺哪些设计信息？\n初始状态：拓扑给出 VLAN10/20 和服务器地址，但没有 DHCP 安全与地址规划细节。\n目标：识别 DHCP 扩展设计缺失条件。\n约束：至少 4 项；涉及租期、排除地址、DHCP Snooping、网关/DNS。",
+      "device_conditions": "Huawei；单臂路由 DHCP 与 DNS 网络",
+      "initial_state": "拓扑给出 VLAN10/20 和服务器地址，但没有 DHCP 安全与地址规划细节。",
+      "goal": "识别 DHCP 扩展设计缺失条件。",
+      "constraints": [
+        "至少 4 项",
+        "涉及租期、排除地址、DHCP Snooping、网关/DNS"
+      ],
+      "allowed_variants": [],
+      "acceptance_criteria": [
+        "租期/排除地址",
+        "DNS/域名",
+        "DHCP Snooping/Relay",
+        "网关/地址冲突监控"
+      ],
+      "gold_answer": "还缺：① DHCP 租期、地址池范围及需要排除的静态地址（如 SRV .200、网关 .254）；② DNS/域名后缀、是否需要多个 DNS；③ 是否启用 DHCP Snooping 防止私接 DHCP 服务器；④ 是否需要 DHCP Relay（若 DHCP 服务器不在网关设备）；⑤ 每个 VLAN 的网关由 R1 还是其他三层设备承担；⑥ 地址冲突检测和租约监控方式。",
+      "required_points": [
+        {
+          "point": "租期/排除地址",
+          "alternatives": [
+            "租期",
+            "排除",
+            "地址范围",
+            "静态地址"
+          ],
+          "required": true
+        },
+        {
+          "point": "DNS/域名",
+          "alternatives": [
+            "DNS",
+            "域名后缀",
+            "多个 DNS"
+          ],
+          "required": true
+        },
+        {
+          "point": "DHCP Snooping/Relay",
+          "alternatives": [
+            "Snooping",
+            "Relay",
+            "中继",
+            "私接"
+          ],
+          "required": true
+        },
+        {
+          "point": "网关/地址冲突监控",
+          "alternatives": [
+            "网关",
+            "冲突",
+            "租约",
+            "监控"
+          ],
+          "required": true
+        }
+      ],
+      "command_dependencies": [],
+      "forbidden": [],
+      "source": "09-拓扑场景/T12.md",
+      "verification": "人工评审（结果层按需模拟器验证）"
+    }
+  ]
+}

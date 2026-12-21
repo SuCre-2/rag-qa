@@ -1,0 +1,17 @@
+# TOP-T06-04 T06
+# 题目：在 T06 中，用华为基本/高级 ACL 实现：仅禁止 PC1（192.168.10.10）访问 LAN3 的 PC4（192.168.30.10），允许 LAN1 其他主机（如 PC2）正常访问，并且不影响其他网段互通。请给出 ACL 与应用配置。
+# 约束：
+# - 禁止 PC1→PC4 单点流量
+# - 允许其余流量
+# - 应用在 R1 GE0/0/1 入方向
+# - 使用 ACL 3000
+
+# 参考命令/步骤（人工审核，非自动执行）：
+system-view
+acl number 3000
+ rule 5 deny ip source 192.168.10.10 0 destination 192.168.30.10 0
+ rule 10 permit ip
+quit
+interface GigabitEthernet0/0/1
+ traffic-filter inbound acl 3000
+quit

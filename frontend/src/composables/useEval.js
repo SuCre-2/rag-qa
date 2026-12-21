@@ -3,7 +3,7 @@ import { reactive } from 'vue'
 import { streamSSE } from '../api'
 
 const state = reactive({
-  bank: 'all',
+  bank: 'base',
   count: 15,
   running: false,
   done: 0,
@@ -27,7 +27,7 @@ async function start() {
     await streamSSE('/api/eval/run', {
       count: Number(state.count),
       bank: state.bank,
-      sampling: state.bank === 'all' ? 'random' : 'stratified',
+      sampling: 'stratified',
     }, (ev) => {
       if (ev.type === 'start') {
         state.total = ev.total

@@ -1,0 +1,13 @@
+﻿topology_id,simulator_or_method,status
+T01,eNSP,已生成 .topo；待模拟器/人工验证
+T02,eNSP,已生成 .topo；待模拟器/人工验证
+T04,eNSP,已生成 .topo；待模拟器/人工验证
+T05,eNSP,已生成 .topo；待模拟器/人工验证
+T06,eNSP,已生成 .topo；待模拟器/人工验证
+T08,eNSP,已生成 .topo；待模拟器/人工验证
+T12,eNSP,已生成 .topo；待模拟器/人工验证
+T03,H3C 设备：人工评审/真实设备或 HCL（eNSP 不支持 H3C）,待验证
+T07,Cisco Packet Tracer 6.2 / IOS 设备：待人工验证,待验证
+T09,H3C 设备：人工评审/真实设备或 HCL,待验证
+T10,多厂商：人工评审（Cisco+Huawei+H3C 混合）,待验证
+T11,Cisco Packet Tracer 6.2 / IOS 设备：待人工验证,待验证
