@@ -24,16 +24,16 @@
         </dev>
     </devices>
     <lines>
-        <line srcDeviceID="SW1" destDeviceID="SW2">
+        <line srcDeviceID="1B5A1D89-97CE-48C7-B30C-3EF06AF74AF5" destDeviceID="56040352-448F-4B2A-BD49-A65A53775485">
             <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="270.000000" srcBoundRect_Y="120.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="270.000000" tarBoundRect_Y="120.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
         </line>
-        <line srcDeviceID="SW1" destDeviceID="SW2">
+        <line srcDeviceID="1B5A1D89-97CE-48C7-B30C-3EF06AF74AF5" destDeviceID="56040352-448F-4B2A-BD49-A65A53775485">
             <interfacePair lineName="Copper" srcIndex="1" srcBoundRectIsMoved="0" srcBoundRect_X="270.000000" srcBoundRect_Y="120.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="1" tarBoundRectIsMoved="0" tarBoundRect_X="270.000000" tarBoundRect_Y="120.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
         </line>
-        <line srcDeviceID="PC1" destDeviceID="SW2">
+        <line srcDeviceID="0A73341A-A477-40C4-8960-90E9A388432B" destDeviceID="56040352-448F-4B2A-BD49-A65A53775485">
             <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="530.000000" srcBoundRect_Y="120.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="2" tarBoundRectIsMoved="0" tarBoundRect_X="530.000000" tarBoundRect_Y="120.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
         </line>
-        <line srcDeviceID="PC2" destDeviceID="SW2">
+        <line srcDeviceID="5BE1E44B-E6D3-4948-8E89-3F6B3DC927DC" destDeviceID="56040352-448F-4B2A-BD49-A65A53775485">
             <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="660.000000" srcBoundRect_Y="120.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="3" tarBoundRectIsMoved="0" tarBoundRect_X="660.000000" tarBoundRect_Y="120.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
         </line>
     </lines>

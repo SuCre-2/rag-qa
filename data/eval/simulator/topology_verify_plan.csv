@@ -1,8 +1,8 @@
 ﻿topology_id,simulator_or_method,status
 T01,eNSP,已生成 .topo；待模拟器/人工验证
 T02,eNSP,已生成 .topo；待模拟器/人工验证
-T04,eNSP,已生成 .topo；待模拟器/人工验证
-T05,eNSP,已生成 .topo；待模拟器/人工验证
+T04,eNSP,已实测通过：PC1↔PC2 5/5；主备静态路由 preference 100 在 R2 故障后切换到 R3（tracert 经 R2→R4→R5 / R3→R4→R5）；详见 ensp_verify_T04.json
+T05,eNSP,已实测通过：OSPF area 0 四台邻居 Full；PC1↔PC2、PC1↔PC3 5/5；关闭 R1-R3 直连后经 R1→R2→R4→R3 重收敛，详见 ensp_verify_T05.json
 T06,eNSP,已生成 .topo；待模拟器/人工验证
 T08,eNSP,已生成 .topo；待模拟器/人工验证
 T12,eNSP,已生成 .topo；待模拟器/人工验证

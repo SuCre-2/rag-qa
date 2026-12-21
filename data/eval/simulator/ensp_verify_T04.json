@@ -1,0 +1,84 @@
+{
+  "time": "2026-12-21 23:55:00",
+  "topology": "T04",
+  "platform": "eNSP (Windows 7 x64 VM, AR2220 x5 + PC x2)",
+  "devices": {
+    "R1": "GE0/0/0 10.1.12.1/30, GE0/0/1 10.1.13.1/30, GE0/0/2 192.168.1.254/24",
+    "R2": "GE0/0/0 10.1.12.2/30, GE0/0/1 10.1.24.1/30",
+    "R3": "GE0/0/0 10.1.13.2/30, GE0/0/1 10.1.34.1/30",
+    "R4": "GE0/0/0 10.1.24.2/30, GE0/0/1 10.1.34.2/30, GE0/0/2 10.1.45.1/30",
+    "R5": "GE0/0/0 10.1.45.2/30, GE0/0/1 192.168.2.254/24",
+    "PC1": "192.168.1.10/24 gw 192.168.1.254",
+    "PC2": "192.168.2.10/24 gw 192.168.2.254"
+  },
+  "config": {
+    "R1": [
+      "ip route-static 192.168.2.0 255.255.255.0 10.1.12.2",
+      "ip route-static 192.168.2.0 255.255.255.0 10.1.13.2 preference 100"
+    ],
+    "R2": [
+      "ip route-static 192.168.2.0 255.255.255.0 10.1.24.2",
+      "ip route-static 192.168.1.0 255.255.255.0 10.1.12.1"
+    ],
+    "R3": [
+      "ip route-static 192.168.2.0 255.255.255.0 10.1.34.2",
+      "ip route-static 192.168.1.0 255.255.255.0 10.1.13.1"
+    ],
+    "R4": [
+      "ip route-static 192.168.1.0 255.255.255.0 10.1.24.1",
+      "ip route-static 192.168.1.0 255.255.255.0 10.1.34.1 preference 100",
+      "ip route-static 192.168.2.0 255.255.255.0 10.1.45.2"
+    ],
+    "R5": [
+      "ip route-static 192.168.1.0 255.255.255.0 10.1.45.1"
+    ]
+  },
+  "checks": {
+    "initial_state_pc1_ping_pc2": "5 packets transmitted, 0 received, 100% packet loss（R1 仅默认路由指向 R2，其余路由器无静态路由）",
+    "primary_pc1_ping_pc2": "5 packets transmitted, 5 received, 0% packet loss; ttl=124; 16/25/31 ms",
+    "primary_pc1_tracert_pc2": [
+      "192.168.1.254 (R1)",
+      "10.1.12.2 (R2)",
+      "10.1.24.2 (R4)",
+      "10.1.45.2 (R5)",
+      "192.168.2.10 (PC2)"
+    ],
+    "return_primary_tracert_pc2_pc1": [
+      "192.168.2.254 (R5)",
+      "10.1.45.1 (R4)",
+      "10.1.24.1 (R2)",
+      "10.1.12.1 (R1)",
+      "192.168.1.10 (PC1)"
+    ],
+    "failover_action": "关闭 R2 GE0/0/0 与 GE0/0/1 模拟 R2 故障，使 R1 与 R4 的主用静态路由下一跳同时不可达",
+    "failover_r1_route": "192.168.2.0/24 Static Pre 100 RD 10.1.13.2 GigabitEthernet0/0/1",
+    "failover_r4_route": "192.168.1.0/24 Static Pre 100 RD 10.1.34.1 GigabitEthernet0/0/1",
+    "failover_tracert_pc2_pc1": [
+      "192.168.2.254 (R5)",
+      "10.1.45.1 (R4)",
+      "10.1.34.1 (R3)",
+      "10.1.13.1 (R1)",
+      "192.168.1.10 (PC1)"
+    ],
+    "failover_pc2_ping_pc1": "5 packets transmitted, 5 received, 0% packet loss; ttl=124; 15/20/22 ms",
+    "restore_action": "undo shutdown R2 GE0/0/0 与 GE0/0/1",
+    "restored_r1_route": "192.168.2.0/24 Static Pre 60 RD 10.1.12.2 GigabitEthernet0/0/0",
+    "restored_r4_route": "192.168.1.0/24 Static Pre 60 RD 10.1.24.1 GigabitEthernet0/0/0",
+    "restored_tracert_pc2_pc1": [
+      "192.168.2.254 (R5)",
+      "10.1.45.1 (R4)",
+      "10.1.24.1 (R2)",
+      "10.1.12.1 (R1)",
+      "192.168.1.10 (PC1)"
+    ]
+  },
+  "success": true,
+  "criteria": {
+    "initial_state_unreachable": true,
+    "primary_path_via_R2": true,
+    "primary_return_via_R2": true,
+    "backup_path_via_R3_preference_100": true,
+    "restore_primary": true
+  },
+  "note": "人工配置补充了 R2/R3 回程路由与 R4 经 R3 的 preference 100 备份路由，才能让主备切换端到端双向通。另需注意：若只断开 R2-R4 单条链路，R1 到 R2 的下一跳仍可达，普通浮动静态路由不会自动切换到 R3（流量会在 R2 丢弃），需要 BFD/NQA 等检测机制；这与 TOP-T04-05 识别故障检测缺失条件的考点一致。本次通过关闭 R2 两个上联口模拟 R2 故障完成浮动静态路由切换验证。"
+}

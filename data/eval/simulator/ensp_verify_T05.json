@@ -1,0 +1,59 @@
+{
+  "time": "2026-12-22 00:15:00",
+  "topology": "T05",
+  "platform": "eNSP (Windows 7 x64 VM, AR2220 x4 + PC x3)",
+  "devices": {
+    "R1": "GE0/0/0 10.0.12.1/30, GE0/0/1 10.0.13.1/30, GE0/0/2 192.168.10.254/24, Router-ID 1.1.1.1",
+    "R2": "GE0/0/0 10.0.12.2/30, GE0/0/1 10.0.24.1/30, Router-ID 2.2.2.2",
+    "R3": "GE0/0/0 10.0.34.2/30, GE0/0/1 10.0.13.2/30, GE0/0/2 192.168.20.254/24, Router-ID 3.3.3.3",
+    "R4": "GE0/0/0 10.0.24.2/30, GE0/0/1 10.0.34.1/30, GE0/0/2 192.168.30.254/24, Router-ID 4.4.4.4",
+    "PC1": "192.168.10.10/24 gw 192.168.10.254",
+    "PC2": "192.168.20.10/24 gw 192.168.20.254",
+    "PC3": "192.168.30.10/24 gw 192.168.30.254"
+  },
+  "config": {
+    "R1": "ospf 1 router-id 1.1.1.1; area 0; network 192.168.10.0 0.0.0.255; network 10.0.12.0 0.0.0.3; network 10.0.13.0 0.0.0.3",
+    "R2": "ospf 1 router-id 2.2.2.2; area 0; network 10.0.12.0 0.0.0.3; network 10.0.24.0 0.0.0.3",
+    "R3": "ospf 1 router-id 3.3.3.3; area 0; network 192.168.20.0 0.0.0.255; network 10.0.13.0 0.0.0.3; network 10.0.34.0 0.0.0.3",
+    "R4": "ospf 1 router-id 4.4.4.4; area 0; network 192.168.30.0 0.0.0.255; network 10.0.24.0 0.0.0.3; network 10.0.34.0 0.0.0.3"
+  },
+  "checks": {
+    "initial_no_ospf_ping": "5 packets transmitted, 0 received, 100% packet loss（接口已配 IP，未运行 OSPF/静态路由）",
+    "ospf_peers_after_wait": "R1/R4 均看到邻居 2.2.2.2 与 3.3.3.3 State=Full（广播接口需等待 40s Wait Timer/DR 选举）",
+    "ospf_r1_routes": [
+      "10.0.24.0/30 OSPF cost 2 via 10.0.12.2 GE0/0/0",
+      "10.0.34.0/30 OSPF cost 2 via 10.0.13.2 GE0/0/1",
+      "192.168.20.0/24 OSPF cost 2 via 10.0.13.2 GE0/0/1",
+      "192.168.30.0/24 OSPF cost 3 via 10.0.12.2 GE0/0/0",
+      "192.168.30.0/24 OSPF cost 3 via 10.0.13.2 GE0/0/1（观察到的等价路由）"
+    ],
+    "pc1_ping_pc2": "5 packets transmitted, 5 received, 0% packet loss; ttl=126; 15/21/31 ms",
+    "pc1_ping_pc3": "5 packets transmitted, 5 received, 0% packet loss; ttl=125; 15/28/32 ms",
+    "failure_action": "shutdown R1 GE0/0/1 模拟 R1-R3 直连链路中断",
+    "failure_ospf_log": "R1 日志：Interface GigabitEthernet0/0/1 has turned into DOWN state；Neighbor 3.3.3.3 state changed to Down（Physical Interface State Change）",
+    "failure_r1_peers": "仅剩 R2(2.2.2.2) Full；与 R3 邻居消失",
+    "failure_r1_route_to_lan2": "192.168.20.0/24 OSPF cost 4 via 10.0.12.2 GE0/0/0（经 R1→R2→R4→R3）",
+    "failure_pc1_ping_pc2": "5 packets transmitted, 5 received, 0% packet loss; ttl=124; 31/31/32 ms（首次切换后首包曾超时，收敛后稳定）",
+    "failure_tracert_pc1_pc2": [
+      "192.168.10.254 (R1)",
+      "10.0.12.2 (R2)",
+      "10.0.24.2 (R4)",
+      "10.0.34.2 (R3)",
+      "192.168.20.10 (PC2)"
+    ],
+    "restore_action": "undo shutdown R1 GE0/0/1，等待广播网 DR 选举与 OSPF 重新收敛",
+    "restored_peers": "R1 与 2.2.2.2、3.3.3.3 均为 Full",
+    "restored_r1_route_to_lan2": "192.168.20.0/24 OSPF cost 2 via 10.0.13.2 GE0/0/1（恢复直连 R1-R3 路径）",
+    "restored_pc1_ping_pc2": "ttl=126，经直连路径恢复"
+  },
+  "success": true,
+  "criteria": {
+    "initial_unreachable": true,
+    "ospf_full_area0": true,
+    "pc1_pc2_connected": true,
+    "pc1_pc3_connected": true,
+    "link_failure_reconverge_via_R2_R4_R3": true,
+    "restore_direct_path": true
+  },
+  "note": "接口以 GE 以太网替代串口；在广播型以太网接口上 OSPF 需等待 40s Wait Timer 并完成 DR/BDR 选举后邻居才从 2-Way 进入 Full。T05-01 中的等价路由在 R1/R4 去往 LAN3/LAN1 的路由表中均观察到双下一跳。"
+}

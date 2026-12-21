@@ -23,13 +23,13 @@
         </dev>
     </devices>
     <lines>
-        <line srcDeviceID="PC1" destDeviceID="SW1">
+        <line srcDeviceID="D6FCA750-A128-4FB2-A1C7-2B60D36365E0" destDeviceID="927FFBE4-F633-4AC8-9D46-8658F1D4D743">
             <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="270.000000" srcBoundRect_Y="120.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="270.000000" tarBoundRect_Y="120.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
         </line>
-        <line srcDeviceID="PC2" destDeviceID="SW1">
+        <line srcDeviceID="D307DD10-712F-4F60-9A92-8880AD37F8BB" destDeviceID="927FFBE4-F633-4AC8-9D46-8658F1D4D743">
             <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="400.000000" srcBoundRect_Y="120.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="1" tarBoundRectIsMoved="0" tarBoundRect_X="400.000000" tarBoundRect_Y="120.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
         </line>
-        <line srcDeviceID="PC3" destDeviceID="SW1">
+        <line srcDeviceID="691012A8-EB12-44AC-AC8B-76C227772CD1" destDeviceID="927FFBE4-F633-4AC8-9D46-8658F1D4D743">
             <interfacePair lineName="Copper" srcIndex="0" srcBoundRectIsMoved="0" srcBoundRect_X="530.000000" srcBoundRect_Y="120.000000" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="2" tarBoundRectIsMoved="0" tarBoundRect_X="530.000000" tarBoundRect_Y="120.000000" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
         </line>
     </lines>
