@@ -1,0 +1,446 @@
+{
+  "time": "2026-12-21 19:26:42",
+  "topology": "T07",
+  "platform": "EVE-NG 2.0.3-105",
+  "devices": {
+    "R1": [
+      {
+        "cmd": "",
+        "out": "*Dec 21 11:21:03.147: %SYS-5-CONFIG_I: Configured from console by console\nR1#\nR1#"
+      },
+      {
+        "cmd": "enable",
+        "out": "enable\nR1#\nR1#"
+      },
+      {
+        "cmd": "terminal length 0",
+        "out": "terminal length 0\nR1#\nR1#"
+      },
+      {
+        "cmd": "configure terminal",
+        "out": "configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "hostname R1",
+        "out": "hostname R1\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "no ip domain-lookup",
+        "out": "no ip domain-lookup\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/0",
+        "out": "interface GigabitEthernet0/0\nR1(config-if)#\nR1(config-if)#"
+      },
+      {
+        "cmd": " ip address 192.168.10.254 255.255.255.0",
+        "out": "ip address 192.168.10.254 255.255.255.0\nR1(config-if)#\nR1(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nR1(config-if)#\nR1(config-if)#"
+      },
+      {
+        "cmd": " ip nat inside",
+        "out": "ip nat inside\nR1(config-if)#\nR1(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/1",
+        "out": "interface GigabitEthernet0/1\nR1(config-if)#\nR1(config-if)#"
+      },
+      {
+        "cmd": " ip address 10.0.1.1 255.255.255.252",
+        "out": "ip address 10.0.1.1 255.255.255.252\nR1(config-if)#\nR1(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nR1(config-if)#\nR1(config-if)#"
+      },
+      {
+        "cmd": " ip nat outside",
+        "out": "ip nat outside\nR1(config-if)#\nR1(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "no access-list 1",
+        "out": "no access-list 1\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "access-list 1 permit 192.168.10.0 0.0.0.255",
+        "out": "access-list 1 permit 192.168.10.0 0.0.0.255\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "no ip nat inside source list 1 interface GigabitEthernet0/1 overload",
+        "out": "no ip nat inside source list 1 interface GigabitEthernet0/1 overlo$nside source list 1 interface GigabitEthernet0/1 overloa         d\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "ip nat inside source list 1 interface GigabitEthernet0/1 overload",
+        "out": "ip nat inside source list 1 interface GigabitEthernet0/1 overload\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "ip route 0.0.0.0 0.0.0.0 10.0.1.2",
+        "out": "ip route 0.0.0.0 0.0.0.0 10.0.1.2\nR1(config)#\nR1(config)#"
+      },
+      {
+        "cmd": "end",
+        "out": "end\nR1#\nR1#"
+      },
+      {
+        "cmd": "write memory",
+        "out": "write memory\nBuilding configuration...\n\n*Dec 21 11:21:19.638: %SYS-5-CONFIG_I: Configured from console by console"
+      },
+      {
+        "cmd": "show ip interface brief",
+        "out": "[OK]\nR1#\nR1#show ip interface brief\nInterface                  IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0         192.168.10.254  YES manu"
+      }
+    ],
+    "R2": [
+      {
+        "cmd": "",
+        "out": "R2#\nR2#"
+      },
+      {
+        "cmd": "enable",
+        "out": "*Dec 21 11:21:41.844: %SYS-5-CONFIG_I: Configured from console by consoleenable\nR2#\nR2#"
+      },
+      {
+        "cmd": "terminal length 0",
+        "out": "terminal length 0\nR2#\nR2#"
+      },
+      {
+        "cmd": "configure terminal",
+        "out": "configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nR2(config)#\nR2(config)#"
+      },
+      {
+        "cmd": "hostname R2",
+        "out": "hostname R2\nR2(config)#\nR2(config)#"
+      },
+      {
+        "cmd": "no ip domain-lookup",
+        "out": "no ip domain-lookup\nR2(config)#\nR2(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/1",
+        "out": "interface GigabitEthernet0/1\nR2(config-if)#\nR2(config-if)#"
+      },
+      {
+        "cmd": " ip address 192.168.20.254 255.255.255.0",
+        "out": "ip address 192.168.20.254 255.255.255.0\nR2(config-if)#\nR2(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nR2(config-if)#\nR2(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nR2(config)#\nR2(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/0",
+        "out": "interface GigabitEthernet0/0\nR2(config-if)#\nR2(config-if)#"
+      },
+      {
+        "cmd": " ip address 10.0.2.1 255.255.255.252",
+        "out": "ip address 10.0.2.1 255.255.255.252\nR2(config-if)#\nR2(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nR2(config-if)#\nR2(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nR2(config)#\nR2(config)#"
+      },
+      {
+        "cmd": "ip route 0.0.0.0 0.0.0.0 10.0.2.2",
+        "out": "ip route 0.0.0.0 0.0.0.0 10.0.2.2\nR2(config)#\nR2(config)#"
+      },
+      {
+        "cmd": "end",
+        "out": "end\nR2#\nR2#"
+      },
+      {
+        "cmd": "write memory",
+        "out": "write memory\nBuilding configuration...\n\n*Dec 21 11:21:54.270: %SYS-5-CONFIG_I: Configured from console by console"
+      },
+      {
+        "cmd": "show ip interface brief",
+        "out": "[OK]\nR2#\nR2#show ip interface brief\nInterface                  IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0         10.0.2.1        YES manual up                    up      \nGigabitEthernet0/1         192.168.20."
+      }
+    ],
+    "ISP": [
+      {
+        "cmd": "",
+        "out": "Router>\nRouter>"
+      },
+      {
+        "cmd": "enable",
+        "out": "enable\nRouter#\nRouter#"
+      },
+      {
+        "cmd": "terminal length 0",
+        "out": "terminal length 0\nRouter#\nRouter#"
+      },
+      {
+        "cmd": "configure terminal",
+        "out": "configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nRouter(config)#\nRouter(config)#"
+      },
+      {
+        "cmd": "hostname ISP",
+        "out": "hostname ISP\nISP(config)#\nISP(config)#"
+      },
+      {
+        "cmd": "no ip domain-lookup",
+        "out": "no ip domain-lookup\nISP(config)#\nISP(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/0",
+        "out": "interface GigabitEthernet0/0\nISP(config-if)#\nISP(config-if)#"
+      },
+      {
+        "cmd": " ip address 10.0.1.2 255.255.255.252",
+        "out": "ip address 10.0.1.2 255.255.255.252\nISP(config-if)#\nISP(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nISP(config-if)#\nISP(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nISP(config)#\nISP(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/1",
+        "out": "interface GigabitEthernet0/1\nISP(config-if)#\nISP(config-if)#"
+      },
+      {
+        "cmd": " ip address 10.0.2.2 255.255.255.252",
+        "out": "ip address 10.0.2.2 255.255.255.252\nISP(config-if)#\nISP(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nISP(config-if)#\nISP(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "*Dec 21 11:22:09.052: %LINK-3-UPDOWN: Interface GigabitEthernet0/0, changed state to up\n*Dec 21 11:22:10.207: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to up exit\nISP(config)#\nISP(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/2",
+        "out": "interface GigabitEthernet0/2\nISP(config-if)#\nISP(config-if)#"
+      },
+      {
+        "cmd": " ip address 10.0.3.1 255.255.255.252",
+        "out": "ip address 10.0.3.1 255.255.255.252\nISP(config-if)#\nISP(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nISP(config-if)#\nISP(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nISP(config)#\nISP(config)#\n*Dec 21 11:22:12.029: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up\n*Dec 21 11:22:13.029: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to up"
+      },
+      {
+        "cmd": "ip route 192.168.30.0 255.255.255.0 10.0.3.2",
+        "out": "ip route 192.168.30.0 255.255.255.0 10.0.3.2\nISP(config)#\nISP(config)#"
+      },
+      {
+        "cmd": "end",
+        "out": "end\nISP#\nISP#"
+      },
+      {
+        "cmd": "write memory",
+        "out": "*Dec 21 11:22:14.745: %LINK-3-UPDOWN: Interface GigabitEthernet0/2, changed state to upwrite memory\nBuilding configuration...\n[OK]\n*Dec 21 11:22:14.960: %SYS-5-CONFIG_I: Configured from console by console\n*Dec 21 11:22:15.750: %LINEPROT"
+      },
+      {
+        "cmd": "show ip interface brief",
+        "out": "O-5-UPDOWN: Line protocol on Interface GigabitEthernet0/2, changed state to up\nISP#\nISP#show ip interface brief\nInterface                  IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0         10.0.1.2        YES manual up                    up      \nGigabitEthernet0/1         10.0.2.2        YES manual up"
+      }
+    ],
+    "R3": [
+      {
+        "cmd": "enable",
+        "out": "enable\nR3#\nR3#"
+      },
+      {
+        "cmd": "terminal length 0",
+        "out": "terminal length 0\nR3#\nR3#"
+      },
+      {
+        "cmd": "configure terminal",
+        "out": "configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nR3(config)#\nR3(config)#"
+      },
+      {
+        "cmd": "hostname R3",
+        "out": "hostname R3\nR3(config)#\nR3(config)#"
+      },
+      {
+        "cmd": "no ip domain-lookup",
+        "out": "no ip domain-lookup\nR3(config)#\nR3(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/0",
+        "out": "interface GigabitEthernet0/0\nR3(config-if)#\nR3(config-if)#"
+      },
+      {
+        "cmd": " ip address 10.0.3.2 255.255.255.252",
+        "out": "ip address 10.0.3.2 255.255.255.252\nR3(config-if)#\nR3(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nR3(config-if)#\nR3(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nR3(config)#\nR3(config)#"
+      },
+      {
+        "cmd": "interface GigabitEthernet0/1",
+        "out": "interface GigabitEthernet0/1\nR3(config-if)#\nR3(config-if)#"
+      },
+      {
+        "cmd": " ip address 192.168.30.254 255.255.255.0",
+        "out": "ip address 192.168.30.254 255.255.255.0\nR3(config-if)#\nR3(config-if)#"
+      },
+      {
+        "cmd": " no shutdown",
+        "out": "no shutdown\nR3(config-if)#\nR3(config-if)#"
+      },
+      {
+        "cmd": " exit",
+        "out": "exit\nR3(config)#\nR3(config)#"
+      },
+      {
+        "cmd": "ip route 0.0.0.0 0.0.0.0 10.0.3.1",
+        "out": "ip route 0.0.0.0 0.0.0.0 10.0.3.1\nR3(config)#\nR3(config)#"
+      },
+      {
+        "cmd": "end",
+        "out": "end\nR3#\nR3#"
+      },
+      {
+        "cmd": "write memory",
+        "out": "write memory\nBuilding configuration...\n\n*Dec 21 11:23:44.091: %SYS-5-CONFIG_I: Configured from console by console"
+      },
+      {
+        "cmd": "show ip interface brief",
+        "out": "[OK]\nR3#\nR3#show ip interface brief\nInterface                  IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0         10.0.3.2        YES manual up                    up      \nGigabitEthernet0/1         192.168.30.254  YES manual up                    up      \nGigabitEthernet0/2         unassigned      YES unset  administratively down down    \nGigabitEthernet0/3         unassigned      YES unset  administratively down down    \nR3#"
+      }
+    ],
+    "PC11": [
+      {
+        "cmd": "ip 192.168.10.10/24 192.168.10.254",
+        "out": "VPCS>"
+      },
+      {
+        "cmd": "show ip",
+        "out": "show ip\n\nNAME        : VPCS[1]\nIP/MASK     : 0.0.0.0/0\nGATEWAY     : 0.0.0.0\nDNS         : \nMAC         : 00:50:79:66:68:05\nLPORT       : 20000\nRHOST:PORT  : 127.0.0.1:30000\nMTU         : 1500\n\nVPCS>"
+      },
+      {
+        "cmd": "ip 192.168.10.10 255.255.255.0 192.168.10.254",
+        "out": "ip 192.168.10.10 255.255.255.0 192.168.10.254\nChecking for duplicate address..."
+      },
+      {
+        "cmd": "show ip",
+        "out": "show ip\n\nPC1 : 192.168.10.10 255.255.255.0 gateway 192.168.10.254\n\nVPCS> show ip\n\nNAME        : VPCS[1]\nIP/MASK     : 192.168.10.10/24\nGATEWAY     : 192.168.10.254\nDNS         : \nMAC         : 00:50:79:66:68:05\nLPORT       : 20000\nRHOST:PORT  : 127.0.0.1:30000\nMTU         : 1500\n\nVPCS>"
+      },
+      {
+        "cmd": "save",
+        "out": "save\nSaving startup configuration to startup.vpc\n.  done\n\nVPCS>"
+      }
+    ],
+    "PC21": [
+      {
+        "cmd": "ip 192.168.20.10/24 192.168.20.254",
+        "out": "VPCS>"
+      },
+      {
+        "cmd": "show ip",
+        "out": "show ip\n\nNAME        : VPCS[1]\nIP/MASK     : 0.0.0.0/0\nGATEWAY     : 0.0.0.0\nDNS         : \nMAC         : 00:50:79:66:68:06\nLPORT       : 20000\nRHOST:PORT  : 127.0.0.1:30000\nMTU         : 1500\n\nVPCS>"
+      },
+      {
+        "cmd": "ip 192.168.20.10 255.255.255.0 192.168.20.254",
+        "out": "ip 192.168.20.10 255.255.255.0 192.168.20.254\nChecking for duplicate address..."
+      },
+      {
+        "cmd": "show ip",
+        "out": "show ip\n\nPC1 : 192.168.20.10 255.255.255.0 gateway 192.168.20.254\n\nVPCS> show ip\n\nNAME        : VPCS[1]\nIP/MASK     : 192.168.20.10/24\nGATEWAY     : 192.168.20.254\nDNS         : \nMAC         : 00:50:79:66:68:06\nLPORT       : 20000\nRHOST:PORT  : 127.0.0.1:30000\nMTU         : 1500\n\nVPCS>"
+      },
+      {
+        "cmd": "save",
+        "out": "save\nSaving startup configuration to startup.vpc\n.  done\n\nVPCS>"
+      }
+    ],
+    "SRV": [
+      {
+        "cmd": "ip 192.168.30.100/24 192.168.30.254",
+        "out": "VPCS>"
+      },
+      {
+        "cmd": "show ip",
+        "out": "show ip\n\nNAME        : VPCS[1]\nIP/MASK     : 0.0.0.0/0\nGATEWAY     : 0.0.0.0\nDNS         : \nMAC         : 00:50:79:66:68:07\nLPORT       : 20000\nRHOST:PORT  : 127.0.0.1:30000\nMTU         : 1500\n\nVPCS>"
+      },
+      {
+        "cmd": "ip 192.168.30.100 255.255.255.0 192.168.30.254",
+        "out": "ip 192.168.30.100 255.255.255.0 192.168.30.254\nChecking for duplicate address..."
+      },
+      {
+        "cmd": "show ip",
+        "out": "show ip\n\nPC1 : 192.168.30.100 255.255.255.0 gateway 192.168.30.254\n\nVPCS> show ip\n\nNAME        : VPCS[1]\nIP/MASK     : 192.168.30.100/24\nGATEWAY     : 192.168.30.254\nDNS         : \nMAC         : 00:50:79:66:68:07\nLPORT       : 20000\nRHOST:PORT  : 127.0.0.1:30000\nMTU         : 1500\n\nVPCS>"
+      },
+      {
+        "cmd": "save",
+        "out": "save\nSaving startup configuration to startup.vpc\n.  done\n\nVPCS>"
+      }
+    ]
+  },
+  "checks": {
+    "PC11_ping_SRV": [
+      {
+        "cmd": "ping 192.168.30.100",
+        "out": "VPCS>"
+      }
+    ],
+    "R1": [
+      {
+        "cmd": "show ip nat translations",
+        "out": "show ip nat translations\nR1#\nR1#"
+      },
+      {
+        "cmd": "show ip route static",
+        "out": "show ip route static\nCodes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area \n       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2\n       E1 - OSPF external type 1, E2 - OSPF external type 2\n       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2\n       ia - IS-IS inter area, * - candidate default, U - per-user static route\n       o - ODR, P - periodic downloaded static route, H - NHRP, l - LISP\n       a - application route\n       + - replicated route, % - next hop override, p - overrides from PfR\n\nGateway of last resort is 10.0.1.2 to network 0.0.0.0\n\nS*    0.0.0.0/0 [1/0] via 10.0.1.2\nR1#\nR1#"
+      }
+    ],
+    "R1_nat": [
+      {
+        "cmd": "show ip nat translations",
+        "out": "show ip nat translations\nPro Inside global      Inside local       Outside local      Outside global\nicmp 10.0.1.1:49932    192.168.10.10:49932 192.168.30.100:49932 192.168.30.100:49932\nicmp 10.0.1.1:50188    192.168.10.10:50188 192.168.30.100:50188 192.168.30.100:50188\nicmp 10.0.1.1:50444    192.168.10.10:50444 192.168.30.100:50444 192.168.30.100:50444\nicmp 10.0.1.1:50700    192.168.10.10:50700 192.168.30.100:50700 192.168.30.100:50700\nicmp 10.0.1.1:50956    192.168.10.10:50956 192.168.30.100:50956 192.168.30.100:50956\nR1#\nR1#"
+      },
+      {
+        "cmd": "show ip route static",
+        "out": "show ip route static\nCodes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area \n       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2\n       E1 - OSPF external type 1, E2 - OSPF external type 2\n       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2\n       ia - IS-IS inter area, * - candidate default, U - per-user static route\n       o - ODR, P - periodic downloaded static route, H - NHRP, l - LISP\n       a - application route\n       + - replicated route, % - next hop override, p - overrides from PfR\n\nGateway of last resort is 10.0.1.2 to network 0.0.0.0\n\nS*    0.0.0.0/0 [1/0] via 10.0.1.2\nR1#\nR1#"
+      }
+    ],
+    "PC11_ping_SRV_observed": [
+      {
+        "cmd": "ping 192.168.30.100",
+        "out": "ping 192.168.30.100\n\n84 bytes from 192.168.30.100 icmp_seq=1 ttl=61 time=12.126 ms\n84 bytes from 192.168.30.100 icmp_seq=2 ttl=61 time=3.383 ms\n84 bytes from 192.168.30.100 icmp_seq=3 ttl=61 time=6.373 ms\n84 bytes from 192.168.30.100 icmp_seq=4 ttl=61 time=4.502 ms\n84 bytes from 192.168.30.100 icmp_seq=5 ttl=61 time=6.180 ms"
+      }
+    ]
+  },
+  "success": true,
+  "note": "EVE vIOS 无 Serial 接口：WAN 用 Gi0/0-Gi0/2 以太网替代题目串口；验证 NAT overload 与三区域路由，PPP CHAP 部分未在本次模拟验证。",
+  "criteria": {
+    "PC11_ping_SRV": "84 bytes from 192.168.30.100 icmp_seq=1..5（已观察，5/5）",
+    "NAT_translation": "R1 show ip nat translations 出现 icmp 10.0.1.1 ↔ 192.168.10.10 ↔ 192.168.30.100 4 条",
+    "PPP_CHAP": "未验证（vIOS无Serial接口）"
+  }
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<lab name="RAG_VERIFY_T07" id="3b217c6e-7e8c-42f4-b281-c068efa9111a" version="1" scripttimeout="300" lock="0" author="rag">
+  <description>EVE validation T07 NAT (Ethernet WAN substitution)</description>
+  <topology>
+    <nodes>
+      <node id="1" name="R1" type="qemu" template="vios" image="vios-adventerprisek9-m.SPA.157-3.M3" console="telnet" cpu="1" cpulimit="1" ram="512" ethernet="4" uuid="e7dc3231-bb1a-406d-b0ad-f0bc61a312d1" qemu_options="-machine type=pc,accel=kvm -serial mon:stdio -nographic -no-user-config -nodefaults -rtc base=utc -cpu host" qemu_version="2.12.0" qemu_arch="x86_64" delay="0" icon="Router.png" config="0" left="300" top="150">
+        <interface id="0" name="Gi0/0" type="ethernet" network_id="1"/>
+        <interface id="1" name="Gi0/1" type="ethernet" network_id="2"/>
+      </node>
+      <node id="2" name="R2" type="qemu" template="vios" image="vios-adventerprisek9-m.SPA.157-3.M3" console="telnet" cpu="1" cpulimit="1" ram="512" ethernet="4" uuid="4307cd49-868b-44cc-9ae8-be2db575cb73" qemu_options="-machine type=pc,accel=kvm -serial mon:stdio -nographic -no-user-config -nodefaults -rtc base=utc -cpu host" qemu_version="2.12.0" qemu_arch="x86_64" delay="0" icon="Router.png" config="0" left="900" top="150">
+        <interface id="0" name="Gi0/0" type="ethernet" network_id="4"/>
+        <interface id="1" name="Gi0/1" type="ethernet" network_id="3"/>
+      </node>
+      <node id="3" name="ISP" type="qemu" template="vios" image="vios-adventerprisek9-m.SPA.157-3.M3" console="telnet" cpu="1" cpulimit="1" ram="512" ethernet="4" uuid="79d98573-0d84-4b5d-a9be-d5fd1a880e3d" qemu_options="-machine type=pc,accel=kvm -serial mon:stdio -nographic -no-user-config -nodefaults -rtc base=utc -cpu host" qemu_version="2.12.0" qemu_arch="x86_64" delay="0" icon="Router.png" config="0" left="600" top="250">
+        <interface id="0" name="Gi0/0" type="ethernet" network_id="2"/>
+        <interface id="1" name="Gi0/1" type="ethernet" network_id="4"/>
+        <interface id="2" name="Gi0/2" type="ethernet" network_id="5"/>
+      </node>
+      <node id="4" name="R3" type="qemu" template="vios" image="vios-adventerprisek9-m.SPA.157-3.M3" console="telnet" cpu="1" cpulimit="1" ram="512" ethernet="4" uuid="54adb9bf-026e-4150-a01a-6aeb052ac057" qemu_options="-machine type=pc,accel=kvm -serial mon:stdio -nographic -no-user-config -nodefaults -rtc base=utc -cpu host" qemu_version="2.12.0" qemu_arch="x86_64" delay="0" icon="Router.png" config="0" left="1100" top="350">
+        <interface id="0" name="Gi0/0" type="ethernet" network_id="5"/>
+        <interface id="1" name="Gi0/1" type="ethernet" network_id="6"/>
+      </node>
+      <node id="5" name="PC11" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" icon="Desktop.png" config="0" left="180" top="380">
+        <interface id="0" name="eth0" type="ethernet" network_id="1"/>
+      </node>
+      <node id="6" name="PC21" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" icon="Desktop.png" config="0" left="980" top="380">
+        <interface id="0" name="eth0" type="ethernet" network_id="3"/>
+      </node>
+      <node id="7" name="SRV" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" icon="Desktop.png" config="0" left="1260" top="500">
+        <interface id="0" name="eth0" type="ethernet" network_id="6"/>
+      </node>
+    </nodes>
+    <networks>
+      <network id="1" type="bridge" name="Net1_PC11_R1" left="600" top="400" visibility="1"/>
+      <network id="2" type="bridge" name="Net2_R1_ISP" left="600" top="400" visibility="1"/>
+      <network id="3" type="bridge" name="Net3_R2_PC21" left="600" top="400" visibility="1"/>
+      <network id="4" type="bridge" name="Net4_R2_ISP" left="600" top="400" visibility="1"/>
+      <network id="5" type="bridge" name="Net5_ISP_R3" left="600" top="400" visibility="1"/>
+      <network id="6" type="bridge" name="Net6_R3_SRV" left="600" top="400" visibility="1"/>
+    </networks>
+  </topology>
+</lab>

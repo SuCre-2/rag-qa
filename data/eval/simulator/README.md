@@ -26,3 +26,8 @@
   - 证据：`eve_verify_T11.json`；`topology_manual_review.csv` 的 `TOP-T11-04` 已填 `manual_goal_passed=是`；
   - 平台差异：vIOS 无 Serial 接口，WAN 用 `Gi0/1` + `ip ospf network point-to-point` 替代题目中的 `S0/0/0`；交换机用 Cisco `viosl2`，命令语义等价。
 - 其余可用镜像：`c3725`/`c7200`/`iol`/`asa`/`asav`、`huaweiar1k`、`h3cvsr2k`、`vpcs`。华为 AR1000v 控制台为 VNC、H3C vSR2000 为路由器（不能替代 H3C 二层交换机），相关拓扑仍需 eNSP/人工评审或后续适配。
+
+## EVE-NG 实测 T07（2026-12-21）
+- 实验 `RAG_VERIFY_T07`（归档 `eve/RAG_VERIFY_T07.unl`）：R1/R2/ISP/R3 为 Cisco `vios`，PC11/PC21/SRV 为 `vpcs`；证据 `eve_verify_T07.json`。
+- 实测结果：R1 配置 NAT overload（ACL 1 匹配 192.168.10.0/24，Gi0/1 outside）；PC11 ping 192.168.30.100 5/5 成功；`show ip nat translations` 出现 4 条 ICMP 转换（10.0.1.1 ↔ 192.168.10.10 ↔ 192.168.30.100）。
+- 平台差异：vIOS 无 Serial 接口，题目中的串口 WAN 用 `Gi0/0-Gi0/2` 以太网替代；PPP CHAP 部分未在本次模拟验证，`TOP-T07-04` 人工评审表标为“部分”。

@@ -7,7 +7,7 @@ T06,eNSP,已生成 .topo；待模拟器/人工验证
 T08,eNSP,已生成 .topo；待模拟器/人工验证
 T12,eNSP,已生成 .topo；待模拟器/人工验证
 T03,H3C 设备：人工评审/真实设备或 HCL（eNSP 不支持 H3C）,待验证
-T07,Cisco Packet Tracer 6.2 / IOS 设备：待人工验证,待验证
+T07,EVE-NG（Cisco vIOS + VPCS，以太网 WAN 替代串口）,部分实测通过：NAT overload、三区域路由、PC11→SRV 192.168.30.100 5/5；PPP CHAP 未验证（vIOS 无 Serial 接口）
 T09,H3C 设备：人工评审/真实设备或 HCL,待验证
 T10,多厂商：人工评审（Cisco+Huawei+H3C 混合）,待验证
 T11,EVE-NG（Cisco vIOS/vIOSL2 + VPCS）,已实测通过：OSPF FULL、PC1↔PC2 双向 ping 通、R1 ping PC2 3/3（WAN 用 Gi0/1+point-to-point 替代 S0/0/0）
