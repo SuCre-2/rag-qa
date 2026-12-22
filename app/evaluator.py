@@ -2,7 +2,7 @@
 
 指标口径：
   * 要点覆盖率：must_have 中的每个要点（用 | 分隔同义写法）命中任一即得分
-  * 全中：所有要点都命中
+  * 自动要点全中：所有要点都命中、未触发 forbidden 且 required 依赖无 fail（unknown 单独统计）
   * 证据召回率：must_have 要点出现在 top-k 检索片段中的比例（衡量检索环节）
   * 要点有据率：RAG 答对的要点中，能在检索片段里找到依据的比例（衡量生成是否扎根资料）
   * 引用有效率：RAG 答案 [n] 角标中，编号落在实际检索结果范围内的比例
@@ -21,6 +21,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from .config import Config
+from .scenario_scoring import check_dependencies, dep_summary, norm as _score_norm
 
 QFILE = "data/eval/questions_v2.csv"
 QTOPO = "data/eval/topology_scenarios.json"
@@ -79,6 +80,8 @@ def load_questions(cfg: Config, bank: str = "base") -> list[dict]:
                 "gold_answer": it.get("gold_answer", ""),
                 "must_have": ";".join(groups),
                 "gold_file": f"{it.get('topology_id', '')}.md",
+                "deps": it.get("command_dependencies") or [],
+                "forbidden": it.get("forbidden") or [],
             })
         return rows
     path = cfg.resolve(QFILE)
@@ -123,14 +126,25 @@ def _summarize(items: list[dict], key: str | None = None) -> dict:
         dir_hit = sum(x["direct_hit"] for x in arr)
         cites = sum(x["cites"] for x in arr)
         valid_cites = sum(x["cites_valid"] for x in arr)
+        def _dep_tot(prefix, field):
+            ds = [x.get(field) or {} for x in arr]
+            return {
+                prefix + " 必要依赖通过": sum(int(d.get("pass", 0)) for d in ds),
+                prefix + " 必要依赖失败": sum(int(d.get("fail", 0)) for d in ds),
+                prefix + " 必要依赖无法判断": sum(int(d.get("unknown", 0)) for d in ds),
+                prefix + " 必要依赖失败题数": sum(1 for d in ds if int(d.get("fail", 0)) > 0),
+            }
+        dep_stats = {}
+        dep_stats.update(_dep_tot("RAG", "rag_dep_summary"))
+        dep_stats.update(_dep_tot("直答", "direct_dep_summary"))
         out[g] = {
             "题数": n,
             "RAG 全中": sum(1 for x in arr if x["rag_all"]),
             "直答 全中": sum(1 for x in arr if x["direct_all"]),
             "RAG 全中率": round(sum(1 for x in arr if x["rag_all"]) / n, 3),
             "直答 全中率": round(sum(1 for x in arr if x["direct_all"]) / n, 3),
-            "目标达成率": round(sum(1 for x in arr if x["rag_all"]) / n, 3),
-            "直答目标达成率": round(sum(1 for x in arr if x["direct_all"]) / n, 3),
+            "RAG 自动要点全中率": round(sum(1 for x in arr if x["rag_all"]) / n, 3),
+            "直答 自动要点全中率": round(sum(1 for x in arr if x["direct_all"]) / n, 3),
             "约束满足率": round(rag_hit / points, 3) if points else 0.0,
             "直答约束满足率": round(dir_hit / points, 3) if points else 0.0,
             "要点总数": points,
@@ -154,6 +168,7 @@ def _summarize(items: list[dict], key: str | None = None) -> dict:
             "Hit@3": round(sum(x.get("hit@3", 0) for x in arr) / n, 3),
             "Hit@5": round(sum(x.get("hit@5", 0) for x in arr) / n, 3),
             "MRR": round(sum(x.get("mrr", 0.0) for x in arr) / n, 3),
+            **dep_stats,
         }
     return out
 
@@ -227,8 +242,15 @@ async def run_eval(cfg: Config, svc, count: int = 5, qtype: str = "all",
         ctx_hits, _ = _match_groups(context, keys)
         a_cov = len(a_hits) / n_points if n_points else 1.0
         b_cov = len(b_hits) / n_points if n_points else 1.0
-        a_all = bool(n_points) and len(a_hits) == n_points
-        b_all = bool(n_points) and len(b_hits) == n_points
+        forbidden = r.get("forbidden") or []
+        a_forbidden = any(_score_norm(x) in _score_norm(a_text) for x in forbidden)
+        b_forbidden = any(_score_norm(x) in _score_norm(b_text) for x in forbidden)
+        a_deps = check_dependencies(a_text, r.get("deps") or [])
+        b_deps = check_dependencies(b_text, r.get("deps") or [])
+        a_dsum = dep_summary(a_deps)
+        b_dsum = dep_summary(b_deps)
+        a_all = bool(n_points) and len(a_hits) == n_points and not a_forbidden and a_dsum["fail"] == 0
+        b_all = bool(n_points) and len(b_hits) == n_points and not b_forbidden and b_dsum["fail"] == 0
         if not n_points:
             a_all = b_all = True
 
@@ -258,6 +280,9 @@ async def run_eval(cfg: Config, svc, count: int = 5, qtype: str = "all",
             "direct_cov": round(b_cov, 2), "direct_all": int(b_all),
             "rag_hit": len(a_hits), "direct_hit": len(b_hits),
             "rag_missing": "；".join(a_miss), "direct_missing": "；".join(b_miss),
+            "rag_deps": a_deps, "direct_deps": b_deps,
+            "rag_dep_summary": a_dsum, "direct_dep_summary": b_dsum,
+            "rag_forbidden_hit": int(a_forbidden), "direct_forbidden_hit": int(b_forbidden),
             "evidence_cov": round(evidence_cov, 3),
             "grounded_rate": round(grounded_rate, 3),
             "cites": cites, "cites_valid": valid_cites,

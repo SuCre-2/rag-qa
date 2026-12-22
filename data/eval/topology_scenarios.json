@@ -9,11 +9,13 @@
     "解释与依据": 15
   },
   "scoring_rules": {
-    "hard_gate": "必要约束未满足或目标未达成时标记为“目标未达成”，加权分仅作辅助展示",
-    "goal_achieved": "全部 required_points 命中且未触发 forbidden 规则",
+    "auto_goal_metric": "自动要点全中率 = 全部 required_points 命中、未触发 forbidden、且 required 依赖无 fail 的题数 / 总题数；不代表方案在拓扑中实际生效",
+    "goal_achieved": "自动要点全中：全部 required_points 命中、未触发 forbidden、required 依赖无 fail（unknown 单独统计，不伪装为通过/失败）",
     "constraint_rate": "命中的 required_points 组数 / 全部 required_points 组数",
-    "weighted_score": "0.20*拓扑理解 + 0.25*参数正确性 + 0.40*目标达成 + 0.15*解释与依据，需结合人工评审",
-    "order_rule": "命令顺序按 command_dependencies 的依赖关系判定，满足依赖的等价顺序均算正确"
+    "order_rule": "依赖检查结果分为 pass / fail / unknown 三态；required 依赖 fail 使自动要点全中计为未达成，unknown 单独统计；等价顺序均算正确",
+    "weighted_score": "S = 0.20*拓扑理解 + 0.25*参数正确性 + 0.40*目标达成 + 0.15*解释与依据；逐项评分记录见 scenario_comprehensive_scores.csv",
+    "result_verification": "实际结果评测按具体回答（RAG/直答）关联实验记录；未验证记 pending，不计入成功率，同时报告验证覆盖率与通过/失败/待验证数量",
+    "weight_source": "20%/25%/40%/15% 为建议值，待指导教师及专业评审确认"
   },
   "items": [
     {
@@ -278,11 +280,33 @@
       "command_dependencies": [
         {
           "before": "创建 VLAN10/20/30",
-          "after": "端口 access VLAN 划分"
+          "after": "端口 access VLAN 划分",
+          "required": true,
+          "before_any": [
+            "vlan batch 10 20 30",
+            "vlan batch",
+            "vlan 10",
+            "vlan 20",
+            "vlan 30"
+          ],
+          "after_any": [
+            "port default vlan 10",
+            "port default vlan 20",
+            "port default vlan 30",
+            "port link-type access"
+          ]
         },
         {
           "before": "端口 link-type access",
-          "after": "port default vlan"
+          "after": "port default vlan",
+          "required": true,
+          "before_any": [
+            "port link-type access",
+            "link-type access"
+          ],
+          "after_any": [
+            "port default vlan"
+          ]
         }
       ],
       "forbidden": [],
@@ -607,15 +631,46 @@
       "command_dependencies": [
         {
           "before": "创建 VLAN10/20",
-          "after": "access/Trunk 端口放行"
+          "after": "access/Trunk 端口放行",
+          "required": true,
+          "before_any": [
+            "vlan batch 10 20",
+            "vlan 10",
+            "vlan 20"
+          ],
+          "after_any": [
+            "port default vlan",
+            "port link-type trunk",
+            "port trunk allow-pass"
+          ]
         },
         {
           "before": "接口 link-type",
-          "after": "allow-pass/default vlan"
+          "after": "allow-pass/default vlan",
+          "required": true,
+          "before_any": [
+            "port link-type access",
+            "port link-type trunk",
+            "port link-type"
+          ],
+          "after_any": [
+            "port trunk allow-pass vlan",
+            "port default vlan"
+          ]
         },
         {
           "before": "建立 Trunk",
-          "after": "STP 根桥配置"
+          "after": "STP 根桥配置",
+          "required": true,
+          "before_any": [
+            "port link-type trunk",
+            "port trunk allow-pass vlan"
+          ],
+          "after_any": [
+            "stp root primary",
+            "stp root secondary",
+            "stp root"
+          ]
         }
       ],
       "forbidden": [],
@@ -915,11 +970,35 @@
       "command_dependencies": [
         {
           "before": "创建 VLAN20",
-          "after": "配置 Vlan-interface20"
+          "after": "配置 Vlan-interface20",
+          "required": false,
+          "before_any": [
+            "vlan 20",
+            "vlan batch"
+          ],
+          "after_any": [
+            "vlan-interface20",
+            "interface vlan-interface 20",
+            "vlan-interface 20"
+          ],
+          "note": "T03 初始状态已创建 VLAN10/20，创建 VLAN20 不是本题的必要条件"
         },
         {
           "before": "配置 Vlan-interface20 地址",
-          "after": "验证 PC 互通"
+          "after": "验证 PC 互通",
+          "required": true,
+          "before_any": [
+            "vlan-interface20",
+            "192.168.20.254",
+            "ip address"
+          ],
+          "after_any": [
+            "ping",
+            "display ip interface",
+            "display vlan",
+            "验证",
+            "互通"
+          ]
         }
       ],
       "forbidden": [],
@@ -1275,15 +1354,53 @@
       "command_dependencies": [
         {
           "before": "接口 IP 配置",
-          "after": "静态路由下一跳可达"
+          "after": "静态路由下一跳可达",
+          "required": true,
+          "before_any": [
+            "ip address",
+            "接口 ip",
+            "地址"
+          ],
+          "after_any": [
+            "ip route-static",
+            "静态路由",
+            "下一跳"
+          ]
         },
         {
           "before": "R1 去程路由",
-          "after": "R5/R4 回程路由"
+          "after": "R5/R4 回程路由",
+          "required": true,
+          "before_any": [
+            "r1",
+            "192.168.2.0",
+            "10.1.12.2",
+            "10.1.13.2"
+          ],
+          "after_any": [
+            "r5",
+            "r4",
+            "192.168.1.0",
+            "10.1.45.1",
+            "10.1.24.1"
+          ]
         },
         {
           "before": "主用静态路由",
-          "after": "备用浮动静态路由 preference"
+          "after": "备用浮动静态路由 preference",
+          "required": true,
+          "before_any": [
+            "192.168.2.0",
+            "10.1.12.2",
+            "主用",
+            "ip route-static"
+          ],
+          "after_any": [
+            "preference 100",
+            "preference",
+            "备用",
+            "10.1.13.2"
+          ]
         }
       ],
       "forbidden": [],
@@ -1629,15 +1746,48 @@
       "command_dependencies": [
         {
           "before": "接口 IP 与 up",
-          "after": "OSPF 进程/邻居"
+          "after": "OSPF 进程/邻居",
+          "required": true,
+          "before_any": [
+            "ip address",
+            "undo shutdown",
+            "no shutdown"
+          ],
+          "after_any": [
+            "ospf 1",
+            "ospf",
+            "area 0"
+          ]
         },
         {
           "before": "Router-ID",
-          "after": "area 0 网段宣告"
+          "after": "area 0 网段宣告",
+          "required": true,
+          "before_any": [
+            "router-id",
+            "1.1.1.1"
+          ],
+          "after_any": [
+            "area 0",
+            "network"
+          ]
         },
         {
           "before": "OSPF 邻居 Full",
-          "after": "路由计算与端到端互通"
+          "after": "路由计算与端到端互通",
+          "required": true,
+          "before_any": [
+            "邻居",
+            "full",
+            "peer",
+            "neighbor"
+          ],
+          "after_any": [
+            "路由",
+            "ping",
+            "互通",
+            "display ip routing-table"
+          ]
         }
       ],
       "forbidden": [],
@@ -1965,15 +2115,45 @@
       "command_dependencies": [
         {
           "before": "定义 ACL 规则",
-          "after": "接口 traffic-filter 调用"
+          "after": "接口 traffic-filter 调用",
+          "required": true,
+          "before_any": [
+            "acl number 3000",
+            "acl 3000",
+            "deny ip",
+            "permit ip"
+          ],
+          "after_any": [
+            "traffic-filter"
+          ]
         },
         {
           "before": "deny 规则",
-          "after": "permit 规则（避免隐含拒绝）"
+          "after": "permit 规则（避免隐含拒绝）",
+          "required": true,
+          "before_any": [
+            "deny ip",
+            "deny"
+          ],
+          "after_any": [
+            "permit ip",
+            "permit"
+          ]
         },
         {
           "before": "确认 OSPF 路由",
-          "after": "接口入方向应用"
+          "after": "接口入方向应用",
+          "required": true,
+          "before_any": [
+            "ospf",
+            "display ip routing-table",
+            "路由"
+          ],
+          "after_any": [
+            "traffic-filter inbound",
+            "inbound",
+            "入方向"
+          ]
         }
       ],
       "forbidden": [],
@@ -2309,15 +2489,46 @@
       "command_dependencies": [
         {
           "before": "串口链路 up",
-          "after": "PPP 封装与 CHAP 双向用户名密码"
+          "after": "PPP 封装与 CHAP 双向用户名密码",
+          "required": true,
+          "before_any": [
+            "interface serial",
+            "serial0/0/0",
+            "串口"
+          ],
+          "after_any": [
+            "encapsulation ppp",
+            "ppp authentication chap",
+            "ppp authentication"
+          ]
         },
         {
           "before": "接口 inside/outside 标记",
-          "after": "NAT 转换规则"
+          "after": "NAT 转换规则",
+          "required": true,
+          "before_any": [
+            "ip nat inside",
+            "ip nat outside"
+          ],
+          "after_any": [
+            "ip nat inside source list",
+            "overload",
+            "ip nat inside source"
+          ]
         },
         {
           "before": "ACL 匹配 LAN",
-          "after": "NAT overload 规则"
+          "after": "NAT overload 规则",
+          "required": true,
+          "before_any": [
+            "access-list 1",
+            "acl 1",
+            "192.168.10.0"
+          ],
+          "after_any": [
+            "ip nat inside source list",
+            "overload"
+          ]
         }
       ],
       "forbidden": [],
@@ -2648,15 +2859,52 @@
       "command_dependencies": [
         {
           "before": "VLANIF 接口与物理地址",
-          "after": "VRRP 虚拟 IP"
+          "after": "VRRP 虚拟 IP",
+          "required": true,
+          "before_any": [
+            "vlanif",
+            "interface vlanif",
+            "192.168.10.253",
+            "192.168.10.252"
+          ],
+          "after_any": [
+            "vrrp vrid 10 virtual-ip",
+            "vrrp vrid 20 virtual-ip",
+            "virtual-ip"
+          ]
         },
         {
           "before": "VRRP 组号/优先级",
-          "after": "主备角色确认"
+          "after": "主备角色确认",
+          "required": true,
+          "before_any": [
+            "vrid",
+            "priority",
+            "vrrp vrid"
+          ],
+          "after_any": [
+            "master",
+            "backup",
+            "priority 120",
+            "主",
+            "备"
+          ]
         },
         {
           "before": "STP 根桥与 VRRP 主备对齐",
-          "after": "跨核心互通"
+          "after": "跨核心互通",
+          "required": true,
+          "before_any": [
+            "stp root",
+            "stp",
+            "根桥"
+          ],
+          "after_any": [
+            "ping",
+            "互通",
+            "ospf",
+            "路由"
+          ]
         }
       ],
       "forbidden": [],
@@ -3017,15 +3265,48 @@
       "command_dependencies": [
         {
           "before": "R1/R2 上行接口与默认路由",
-          "after": "OSPF 默认路由发布"
+          "after": "OSPF 默认路由发布",
+          "required": true,
+          "before_any": [
+            "ip route-static",
+            "0.0.0.0",
+            "上行接口"
+          ],
+          "after_any": [
+            "default-route-advertise"
+          ]
         },
         {
           "before": "OSPF 邻居与内网路由",
-          "after": "核心学习默认路由"
+          "after": "核心学习默认路由",
+          "required": true,
+          "before_any": [
+            "ospf",
+            "network",
+            "邻居"
+          ],
+          "after_any": [
+            "default-route-advertise",
+            "default-route",
+            "路由表"
+          ]
         },
         {
           "before": "主备优先级设置",
-          "after": "故障切换验证"
+          "after": "故障切换验证",
+          "required": true,
+          "before_any": [
+            "preference",
+            "cost",
+            "备用",
+            "priority"
+          ],
+          "after_any": [
+            "故障",
+            "切换",
+            "ping",
+            "display"
+          ]
         }
       ],
       "forbidden": [],
@@ -3388,15 +3669,46 @@
       "command_dependencies": [
         {
           "before": "接口 IP 配置",
-          "after": "接口 no shutdown"
+          "after": "接口 no shutdown",
+          "required": true,
+          "before_any": [
+            "ip address",
+            "192.168.20.254",
+            "10.0.34.2"
+          ],
+          "after_any": [
+            "no shutdown"
+          ]
         },
         {
           "before": "直连下一跳可达",
-          "after": "静态路由生效"
+          "after": "静态路由生效",
+          "required": true,
+          "before_any": [
+            "直连",
+            "下一跳",
+            "ip address",
+            "no shutdown"
+          ],
+          "after_any": [
+            "ip route",
+            "192.168.10.0",
+            "静态路由"
+          ]
         },
         {
           "before": "PC 网关配置",
-          "after": "端到端连通"
+          "after": "端到端连通",
+          "required": true,
+          "before_any": [
+            "网关",
+            "gateway",
+            "192.168.20.254"
+          ],
+          "after_any": [
+            "ping",
+            "互通"
+          ]
         }
       ],
       "forbidden": [],
@@ -3741,15 +4053,49 @@
       "command_dependencies": [
         {
           "before": "接口 IP/物理 up",
-          "after": "OSPF 邻居建立"
+          "after": "OSPF 邻居建立",
+          "required": true,
+          "before_any": [
+            "ip address",
+            "no shutdown",
+            "接口"
+          ],
+          "after_any": [
+            "router ospf",
+            "network",
+            "ospf",
+            "area 0"
+          ]
         },
         {
           "before": "OSPF 进程与 area 0 宣告",
-          "after": "路由学习"
+          "after": "路由学习",
+          "required": true,
+          "before_any": [
+            "router ospf",
+            "area 0",
+            "network"
+          ],
+          "after_any": [
+            "display ip routing-table",
+            "show ip route",
+            "路由学习",
+            "ping"
+          ]
         },
         {
           "before": "双端 LAN 宣告",
-          "after": "PC 端到端互通"
+          "after": "PC 端到端互通",
+          "required": true,
+          "before_any": [
+            "192.168.10.0",
+            "192.168.20.0"
+          ],
+          "after_any": [
+            "ping",
+            "互通",
+            "路由表"
+          ]
         }
       ],
       "forbidden": [],
@@ -4085,15 +4431,47 @@
       "command_dependencies": [
         {
           "before": "SW1 Trunk 放行 VLAN10/20",
-          "after": "R1 子接口 dot1q 终结"
+          "after": "R1 子接口 dot1q 终结",
+          "required": true,
+          "before_any": [
+            "port trunk allow-pass",
+            "port link-type trunk",
+            "trunk"
+          ],
+          "after_any": [
+            "dot1q termination",
+            "ge0/0/0.10",
+            "ge0/0/0.20"
+          ]
         },
         {
           "before": "子接口 IP 网关",
-          "after": "DHCP 地址池/接口模式"
+          "after": "DHCP 地址池/接口模式",
+          "required": true,
+          "before_any": [
+            "192.168.10.254",
+            "192.168.20.254",
+            "dot1q termination"
+          ],
+          "after_any": [
+            "dhcp select interface",
+            "dhcp select global"
+          ]
         },
         {
           "before": "DNS 列表",
-          "after": "PC 自动获取与解析"
+          "after": "PC 自动获取与解析",
+          "required": true,
+          "before_any": [
+            "dns-list",
+            "dns"
+          ],
+          "after_any": [
+            "ipconfig",
+            "自动获取",
+            "解析",
+            "ping"
+          ]
         }
       ],
       "forbidden": [],
@@ -4169,5 +4547,6 @@
       "source": "09-拓扑场景/T12.md",
       "verification": "人工评审（结果层按需模拟器验证）"
     }
-  ]
+  ],
+  "weight_source": "20%/25%/40%/15% 为研究设计建议值，尚需指导教师/专业评审书面确认后固定"
 }

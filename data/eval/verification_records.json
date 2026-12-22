@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "updated": "2026-12-22",
+  "policy": {
+    "pending_not_counted_as_success": true,
+    "same_standard_for_rag_and_direct": true,
+    "reference_validation_is_not_answer_validation": true,
+    "note": "reference_solution 记录只证明参考方案在模拟器中有效；RAG/直答生成的具体答案需通过 answer_verifications 以 (item_id, group, answer_sha1) 绑定实验记录后才计为已验证。"
+  },
+  "reference_solution": [
+    {
+      "item_id": "TOP-T04-02",
+      "topology_id": "T04",
+      "target": "reference_solution",
+      "platform": "eNSP",
+      "status": "pass",
+      "evidence": "data/eval/simulator/ensp_verify_T04.json",
+      "reviewer": "自动模拟器验证（待人工复核）",
+      "notes": "初始状态仅 R1 有默认路由时 PC1 ping PC2 为 0/5，符合“不能通”和去程/回程缺路由判断。"
+    },
+    {
+      "item_id": "TOP-T04-03",
+      "topology_id": "T04",
+      "target": "reference_solution",
+      "platform": "eNSP",
+      "status": "partial",
+      "evidence": "data/eval/simulator/ensp_verify_T04.json",
+      "reviewer": "自动模拟器验证（待人工复核）",
+      "notes": "已验证 R1/R4 主用下一跳不可达时浮动静态路由切换到 R3（preference 100）；仅断 R2-R4 单链路时普通浮动静态不会自动切换，需要 BFD/NQA 检测。"
+    },
+    {
+      "item_id": "TOP-T04-04",
+      "topology_id": "T04",
+      "target": "reference_solution",
+      "platform": "eNSP",
+      "status": "pass",
+      "evidence": "data/eval/simulator/ensp_verify_T04.json",
+      "reviewer": "自动模拟器验证（待人工复核）",
+      "notes": "PC1↔PC2 5/5，主路径经 R1→R2→R4→R5，R2 故障后切换 R3 备份路径并恢复主路径。"
+    },
+    {
+      "item_id": "TOP-T05-02",
+      "topology_id": "T05",
+      "target": "reference_solution",
+      "platform": "eNSP",
+      "status": "pass",
+      "evidence": "data/eval/simulator/ensp_verify_T05.json",
+      "reviewer": "自动模拟器验证（待人工复核）",
+      "notes": "初始未启 OSPF 时 PC1 ping PC2 0/5；启用 OSPF area 0 并等待邻居 Full 后 PC1↔PC2 5/5。"
+    },
+    {
+      "item_id": "TOP-T05-03",
+      "topology_id": "T05",
+      "target": "reference_solution",
+      "platform": "eNSP",
+      "status": "pass",
+      "evidence": "data/eval/simulator/ensp_verify_T05.json",
+      "reviewer": "自动模拟器验证（待人工复核）",
+      "notes": "关闭 R1 GE0/0/1 后 OSPF 邻居 3.3.3.3 Down 并经 R1→R2→R4→R3 重收敛，PC1 ping PC2 5/5。"
+    },
+    {
+      "item_id": "TOP-T05-04",
+      "topology_id": "T05",
+      "target": "reference_solution",
+      "platform": "eNSP",
+      "status": "pass",
+      "evidence": "data/eval/simulator/ensp_verify_T05.json",
+      "reviewer": "自动模拟器验证（待人工复核）",
+      "notes": "四台 OSPF area 0 邻居 Full，Router-ID 1.1.1.1/2.2.2.2/3.3.3.3/4.4.4.4，PC1↔PC2/PC3 5/5。"
+    },
+    {
+      "item_id": "TOP-T07-04",
+      "topology_id": "T07",
+      "target": "reference_solution",
+      "platform": "EVE-NG",
+      "status": "partial",
+      "evidence": "data/eval/simulator/eve_verify_T07.json",
+      "reviewer": "EVE-NG 自动验证（待人工复核）",
+      "notes": "NAT overload 与三区域路由实测 PC11→SRV 5/5；vIOS 无 Serial 接口，PPP CHAP 未在本次模拟验证。"
+    },
+    {
+      "item_id": "TOP-T11-04",
+      "topology_id": "T11",
+      "target": "reference_solution",
+      "platform": "EVE-NG",
+      "status": "pass",
+      "evidence": "data/eval/simulator/eve_verify_T11.json",
+      "reviewer": "EVE-NG 自动验证（待人工复核）",
+      "notes": "OSPF FULL，PC1↔PC2 双向 ping 通；WAN 用 Gi0/1 point-to-point 替代 Serial，交换机用 viosl2。"
+    }
+  ],
+  "answer_verifications": []
+}

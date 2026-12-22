@@ -7,8 +7,8 @@ const { state, start, stop } = useEval()
 const overall = computed(() => state.summary?.overall?.['总体'] || null)
 const bankText = { base: '知识问答题库（60 题）', topology: '拓扑场景题库（60 题）' }
 const isTopo = computed(() => state.summary?.bank === 'topology')
-const goalLabel = computed(() => isTopo.value ? '场景目标达成率' : '完全正确率')
-const covLabel = computed(() => isTopo.value ? '约束满足率' : '要点覆盖率')
+const goalLabel = computed(() => isTopo.value ? '自动要点全中率' : '完全正确率')
+const covLabel = computed(() => isTopo.value ? '约束要点满足率' : '要点覆盖率')
 
 function pct(x) { return Math.round((x || 0) * 100) + '%' }
 function signed(x) { return x > 0 ? '+' + x : String(x || 0) }
