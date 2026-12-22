@@ -1,44 +1,91 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
 import { useEval } from '../composables/useEval'
 
 const { state, start, stop } = useEval()
+const expanded = reactive({})
 
 const overall = computed(() => state.summary?.overall?.['总体'] || null)
-const bankText = { base: '知识问答题库（60 题）', topology: '拓扑场景题库（60 题）' }
 const isTopo = computed(() => state.summary?.bank === 'topology')
 const goalLabel = computed(() => isTopo.value ? '自动要点全中率' : '完全正确率')
 const covLabel = computed(() => isTopo.value ? '约束要点满足率' : '要点覆盖率')
+const goalHint = computed(() => isTopo.value
+  ? '全部要点命中 + 未触发禁止项 + 必要依赖无 fail'
+  : '规定要点全部命中')
+const covHint = computed(() => '命中要点数 / 全部要点数')
+const coverage = computed(() => state.summary?.coverage || {})
 
-function pct(x) { return Math.round((x || 0) * 100) + '%' }
-function signed(x) { return x > 0 ? '+' + x : String(x || 0) }
-function sec(ms) { return ((ms || 0) / 1000).toFixed(1) + 's' }
-function ringStyle(v, color) {
-  const deg = Math.round(Math.max(0, Math.min(1, v || 0)) * 360)
-  return { background: `conic-gradient(${color} ${deg}deg, var(--bg-2) 0deg)` }
-}
+const typeRows = computed(() => Object.entries(state.summary?.by_type || {}))
+const topoRows = computed(() => {
+  if (isTopo.value) return Object.entries(state.summary?.by_topology || state.summary?.by_class || {})
+  return Object.entries(state.summary?.by_class || {})
+})
+const classTitle = computed(() => isTopo.value ? '按拓扑编号' : '按知识来源')
+
+const retrievalMetrics = computed(() => {
+  const o = overall.value || {}
+  return [
+    { key: 'Hit@1', label: 'Hit@1', val: o['Hit@1'], kind: 'pct', desc: '目标拓扑卡片出现在检索第 1 位的比例' },
+    { key: 'Hit@3', label: 'Hit@3', val: o['Hit@3'], kind: 'pct', desc: '目标拓扑卡片出现在检索前 3 位的比例' },
+    { key: 'Hit@5', label: 'Hit@5', val: o['Hit@5'], kind: 'pct', desc: '目标拓扑卡片出现在检索前 5 位的比例' },
+    { key: 'MRR', label: 'MRR', val: o['MRR'], kind: 'num', desc: '首个命中位置的倒数均值' },
+    { key: '证据召回率', label: '证据召回率', val: o['证据召回率'], kind: 'pct', desc: '规定要点在 top-5 检索片段中出现的比例' },
+    { key: '要点有据率', label: '要点有据率', val: o['要点有据率'], kind: 'pct', desc: 'RAG 命中的要点中能在检索片段中找到依据的比例' },
+    { key: '引用有效率', label: '引用有效率', val: o['引用有效率'], kind: 'pct', desc: 'RAG 答案中 [n] 引用编号在检索结果范围内的比例' },
+  ]
+})
+
+function pct(v) { return ((Number(v) || 0) * 100).toFixed(1) + '%' }
+function num(v) { return (Number(v) || 0).toFixed(3) }
+function metricVal(m) { return m.kind === 'num' ? num(m.val) : pct(m.val) }
 function pp(a, b) {
-  const d = ((a || 0) - (b || 0)) * 100
-  return (d >= 0 ? '+' : '') + d.toFixed(1) + 'pp'
+  const d = ((Number(a) || 0) - (Number(b) || 0)) * 100
+  return (d >= 0 ? '+' : '') + d.toFixed(1) + ' pp'
 }
+function barWidth(v) { return Math.max(0, Math.min(100, (Number(v) || 0) * 100)) + '%' }
+function rateOf(row, whose) {
+  if (!row) return 0
+  return row[whose + ' 自动要点全中率'] ?? row[whose + ' 全中率'] ?? 0
+}
+function covOf(row, whose) {
+  if (!row) return 0
+  return row[whose + ' 覆盖率'] ?? 0
+}
+function allCount(row, whose) { return row ? (row[whose + ' 自动要点全中'] ?? row[whose + ' 全中'] ?? 0) : 0 }
+function shortQ(q) { return (q || '').split('\n')[0].slice(0, 96) }
+function keyOf(it) { return it.id + '-' + it.index }
+function toggle(it) { const k = keyOf(it); expanded[k] = !expanded[k] }
 function verdict(it) {
   if (it.win === 1) return { text: '胜', cls: 'w-win' }
   if (it.win === -1) return { text: '负', cls: 'w-lose' }
   return { text: '平', cls: 'w-tie' }
 }
-function missTitle(it) {
-  const parts = []
-  if (it.rag_missing) parts.push('RAG 未命中：' + it.rag_missing)
-  if (it.direct_missing) parts.push('直答未命中：' + it.direct_missing)
-  return parts.join('\n') || '要点全部命中'
+function depText(s) { return { pass: '通过', fail: '顺序错误', unknown: '无法判断' }[s] || s || '未知' }
+function vText(s) { return { pass: '通过', partial: '部分通过', fail: '失败', pending: '待验证' }[s] || '待验证' }
+function vClass(s) { return { pass: 'ok', partial: 'partial', fail: 'miss', pending: 'pending' }[s] || 'pending' }
+function manualText(it) {
+  const m = it.manual_review || {}
+  if (!m.reviewed) return '未人工评审（待复核）'
+  return m.goal_passed ? '已评审：' + m.goal_passed : '已人工评审'
 }
+function hitList(it, group) {
+  if (group === 'rag') return it.rag_hits || []
+  return it.direct_hits || []
+}
+function missList(it, group) {
+  if (group === 'rag') return it.rag_missing_list || (it.rag_missing ? it.rag_missing.split('；').filter(Boolean) : [])
+  return it.direct_missing_list || (it.direct_missing ? it.direct_missing.split('；').filter(Boolean) : [])
+}
+function depsOf(it, group) { return group === 'rag' ? (it.rag_deps || []) : (it.direct_deps || []) }
+function depSum(it, group) { return group === 'rag' ? (it.rag_dep_summary || {}) : (it.direct_dep_summary || {}) }
+function verifyEvidence(v) { return v && v.evidence ? v.evidence : '' }
 </script>
 
 <template>
   <div class="eval-page">
     <div class="panel-head">
       <h2>题库评测</h2>
-      <span class="sub">同一道题分别用 RAG 与直答（不联网）回答，按要点/约束自动对照打分</span>
+      <span class="sub">同一道题分别用 RAG 与直答（不联网）回答；自动评分、人工评审与实验验证分开标注</span>
       <span class="spacer"></span>
     </div>
 
@@ -67,110 +114,225 @@ function missTitle(it) {
       </div>
       <div v-if="state.error" class="notice err">{{ state.error }}</div>
 
-      <!-- 核心对比 -->
       <div v-if="overall" class="result">
-        <div class="compare-card">
-          <div class="compare-head">
+        <!-- 第一部分：总体评测 -->
+        <section class="card">
+          <div class="sec-head">
+            <div><h3>总体评测</h3><span class="sec-sub">当前口径：自动要点判定（不等同于实际生效）</span></div>
+            <span class="spacer"></span>
             <span class="legend"><i class="sw rag"></i>RAG 检索增强</span>
             <span class="legend"><i class="sw dir"></i>直答（不联网）</span>
-            <span class="win-chip"><b>净胜 {{ signed(overall['净胜']) }} 题</b><em>胜 {{ overall['RAG 胜'] }} · 平 {{ overall['平'] }} · 负 {{ overall['直答 胜'] }}</em></span>
+            <span class="win-chip"><b>净胜 {{ overall['净胜'] > 0 ? '+' + overall['净胜'] : (overall['净胜'] || 0) }} 题</b><em>胜 {{ overall['RAG 胜'] }} · 平 {{ overall['平'] }} · 负 {{ overall['直答 胜'] }}</em></span>
           </div>
-          <div class="ring-row">
-            <div class="ring-block">
-              <div class="ring-title">{{ goalLabel }} <span class="delta">{{ pp(overall['RAG 全中率'], overall['直答 全中率']) }}</span></div>
-              <div class="rings-pair">
-                <div class="ring-unit">
-                  <div class="ring" :style="ringStyle(overall['RAG 全中率'], 'var(--accent)')">
-                    <div class="ring-hole"><span class="ring-val rag">{{ pct(overall['RAG 全中率']) }}</span></div>
-                  </div>
-                  <div class="ring-cap">RAG · {{ overall['RAG 全中'] }}/{{ overall['题数'] }}</div>
-                </div>
-                <div class="ring-unit">
-                  <div class="ring" :style="ringStyle(overall['直答 全中率'], 'var(--txt-3)')">
-                    <div class="ring-hole"><span class="ring-val dir">{{ pct(overall['直答 全中率']) }}</span></div>
-                  </div>
-                  <div class="ring-cap">直答 · {{ overall['直答 全中'] }}/{{ overall['题数'] }}</div>
-                </div>
-              </div>
-            </div>
-            <div class="ring-block">
-              <div class="ring-title">{{ covLabel }} <span class="delta">{{ pp(overall['RAG 覆盖率'], overall['直答 覆盖率']) }}</span></div>
-              <div class="rings-pair">
-                <div class="ring-unit">
-                  <div class="ring" :style="ringStyle(overall['RAG 覆盖率'], 'var(--accent)')">
-                    <div class="ring-hole"><span class="ring-val rag">{{ pct(overall['RAG 覆盖率']) }}</span></div>
-                  </div>
-                  <div class="ring-cap">RAG · {{ overall['RAG 要点命中'] }}/{{ overall['要点总数'] }}</div>
-                </div>
-                <div class="ring-unit">
-                  <div class="ring" :style="ringStyle(overall['直答 覆盖率'], 'var(--txt-3)')">
-                    <div class="ring-hole"><span class="ring-val dir">{{ pct(overall['直答 覆盖率']) }}</span></div>
-                  </div>
-                  <div class="ring-cap">直答 · {{ overall['直答 要点命中'] }}/{{ overall['要点总数'] }}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <div class="proof">
-          <div class="proof-head"><span class="proof-tag">RAG 优势</span></div>
-          <div class="proof-grid">
-            <div class="proof-item">
-              <div class="ring" :style="ringStyle(overall['Hit@5'] || 0, 'var(--accent)')">
-                <div class="ring-hole"><span class="ring-val rag">{{ pct(overall['Hit@5'] || 0) }}</span></div>
+          <div class="metric-grid">
+            <div class="metric">
+              <div class="metric-top">
+                <span class="metric-title">{{ goalLabel }}</span>
+                <span class="metric-hint">{{ goalHint }}</span>
+                <span class="delta">{{ pp(rateOf(overall, 'RAG'), rateOf(overall, '直答')) }}</span>
               </div>
-              <div class="ring-label">检索 Hit@5</div>
-              <div class="ring-sub">较直答 {{ pp(overall['Hit@5'] || 0, 0) }} · MRR {{ overall['MRR'] ?? 0 }}</div>
-            </div>
-            <div class="proof-item">
-              <div class="ring" :style="ringStyle(overall['证据召回率'], 'var(--accent)')">
-                <div class="ring-hole"><span class="ring-val rag">{{ pct(overall['证据召回率']) }}</span></div>
+              <div class="bar-row">
+                <span class="bar-label rag">RAG</span>
+                <div class="track"><div class="fill ragfill" :style="{ width: barWidth(rateOf(overall, 'RAG')) }"></div></div>
+                <span class="bar-num rag">{{ pct(rateOf(overall, 'RAG')) }} <small>{{ allCount(overall, 'RAG') }}/{{ overall['题数'] }}</small></span>
               </div>
-              <div class="ring-label">证据召回率</div>
-              <div class="ring-sub">较直答 {{ pp(overall['证据召回率'], 0) }}</div>
-            </div>
-            <div class="proof-item">
-              <div class="ring" :style="ringStyle(overall['要点有据率'], 'var(--accent)')">
-                <div class="ring-hole"><span class="ring-val rag">{{ pct(overall['要点有据率']) }}</span></div>
+              <div class="bar-row">
+                <span class="bar-label">直答</span>
+                <div class="track"><div class="fill dirfill" :style="{ width: barWidth(rateOf(overall, '直答')) }"></div></div>
+                <span class="bar-num dir">{{ pct(rateOf(overall, '直答')) }} <small>{{ allCount(overall, '直答') }}/{{ overall['题数'] }}</small></span>
               </div>
-              <div class="ring-label">要点有据率</div>
-              <div class="ring-sub">较直答 {{ pp(overall['要点有据率'], 0) }}</div>
             </div>
-            <div class="proof-item">
-              <div class="ring" :style="ringStyle(overall['引用有效率'], 'var(--accent)')">
-                <div class="ring-hole"><span class="ring-val rag">{{ pct(overall['引用有效率']) }}</span></div>
-              </div>
-              <div class="ring-label">引用有效率</div>
-              <div class="ring-sub">较直答 {{ pp(overall['引用有效率'], 0) }} · 平均 {{ overall['RAG 平均引用'] }} 个/条</div>
-            </div>
-          </div>
-        </div>
-        <p class="note">{{ bankText[state.summary.bank] || state.summary.bank }} · 共 {{ overall['题数'] }} 题 · 平均耗时 RAG {{ sec(overall['RAG 平均耗时ms']) }}（检索 {{ overall['RAG 平均检索ms'] }}ms + 生成 {{ overall['RAG 平均生成ms'] }}ms）/ 直答 {{ sec(overall['直答 平均耗时ms']) }}</p>
 
-        <!-- 逐题列表 -->
-        <div class="table">
-          <div class="tr th">
-            <div class="c-id">#</div>
-            <div class="c-q">题目</div>
-            <div class="c-score">RAG</div>
-            <div class="c-score">直答</div>
-            <div class="c-verdict">结果</div>
-          </div>
-          <div v-for="it in state.items" :key="it.id + it.index" class="tr">
-            <div class="c-id">{{ it.index }}</div>
-            <div class="c-q" :title="it.question + '\n' + missTitle(it)">{{ it.question }}</div>
-            <div class="c-score">
-              <span class="badge" :class="it.rag_all ? 'ok' : (it.rag_cov > 0 ? 'partial' : 'miss')">{{ pct(it.rag_cov) }}</span>
-            </div>
-            <div class="c-score">
-              <span class="badge" :class="it.direct_all ? 'ok' : (it.direct_cov > 0 ? 'partial' : 'miss')">{{ pct(it.direct_cov) }}</span>
-            </div>
-            <div class="c-verdict">
-              <span class="verdict" :class="verdict(it).cls">{{ verdict(it).text }}</span>
+            <div class="metric">
+              <div class="metric-top">
+                <span class="metric-title">{{ covLabel }}</span>
+                <span class="metric-hint">{{ covHint }}</span>
+                <span class="delta">{{ pp(covOf(overall, 'RAG'), covOf(overall, '直答')) }}</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label rag">RAG</span>
+                <div class="track"><div class="fill ragfill" :style="{ width: barWidth(covOf(overall, 'RAG')) }"></div></div>
+                <span class="bar-num rag">{{ pct(covOf(overall, 'RAG')) }} <small>{{ overall['RAG 要点命中'] }}/{{ overall['要点总数'] }}</small></span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">直答</span>
+                <div class="track"><div class="fill dirfill" :style="{ width: barWidth(covOf(overall, '直答')) }"></div></div>
+                <span class="bar-num dir">{{ pct(covOf(overall, '直答')) }} <small>{{ overall['直答 要点命中'] }}/{{ overall['要点总数'] }}</small></span>
+              </div>
             </div>
           </div>
-        </div>
+
+          <div v-if="isTopo" class="stat-strip">
+            <div class="stat"><span>必要约束满足率</span><b>{{ pct(overall['RAG 必要约束满足率']) }} / {{ pct(overall['直答 必要约束满足率']) }}</b></div>
+            <div class="stat"><span>必要依赖失败（RAG / 直答）</span><b>{{ overall['RAG 必要依赖失败'] ?? 0 }} / {{ overall['直答 必要依赖失败'] ?? 0 }}</b></div>
+            <div class="stat"><span>依赖无法判断（RAG / 直答）</span><b>{{ overall['RAG 必要依赖无法判断'] ?? 0 }} / {{ overall['直答 必要依赖无法判断'] ?? 0 }}</b></div>
+            <div class="stat"><span>人工评审覆盖率</span><b>{{ pct(coverage['人工评审覆盖率']) }}</b></div>
+            <div class="stat"><span>回答级验证覆盖率（RAG / 直答）</span><b>{{ pct(coverage['RAG 回答验证覆盖率']) }} / {{ pct(coverage['直答 回答验证覆盖率']) }}</b></div>
+          </div>
+          <p class="note">当前结果来自本轮评测；题型：{{ isTopo ? '拓扑场景' : '知识问答' }} · 共 {{ overall['题数'] }} 题 · 平均耗时 RAG {{ ((overall['RAG 平均耗时ms'] || 0) / 1000).toFixed(1) }}s / 直答 {{ ((overall['直答 平均耗时ms'] || 0) / 1000).toFixed(1) }}s</p>
+        </section>
+
+        <!-- 第二部分：分类表现 -->
+        <section class="card">
+          <div class="sec-head">
+            <div><h3>分类表现</h3><span class="sec-sub">按题型与{{ isTopo ? '拓扑编号' : '知识来源' }}观察 RAG / 直答自动要点全中率</span></div>
+          </div>
+          <div class="type-list">
+            <div v-for="[name, row] in typeRows" :key="name" class="type-row">
+              <div class="type-name">{{ name }}<small>{{ row['题数'] }} 题</small></div>
+              <div class="type-bars">
+                <div class="bar-row small">
+                  <span class="bar-label rag">RAG</span>
+                  <div class="track"><div class="fill ragfill" :style="{ width: barWidth(rateOf(row, 'RAG')) }"></div></div>
+                  <span class="bar-num rag">{{ pct(rateOf(row, 'RAG')) }}</span>
+                </div>
+                <div class="bar-row small">
+                  <span class="bar-label">直答</span>
+                  <div class="track"><div class="fill dirfill" :style="{ width: barWidth(rateOf(row, '直答')) }"></div></div>
+                  <span class="bar-num dir">{{ pct(rateOf(row, '直答')) }}</span>
+                </div>
+              </div>
+              <div class="type-delta">{{ pp(rateOf(row, 'RAG'), rateOf(row, '直答')) }}</div>
+            </div>
+            <div v-if="!typeRows.length" class="muted">本轮没有分类数据</div>
+          </div>
+
+          <div class="sub-head"><h4>{{ classTitle }}</h4></div>
+          <div class="topo-grid">
+            <div v-for="[name, row] in topoRows" :key="name" class="topo-card">
+              <div class="topo-id">{{ name }}</div>
+              <div class="topo-line"><span>RAG</span><b>{{ pct(rateOf(row, 'RAG')) }}</b></div>
+              <div class="topo-line"><span>直答</span><b>{{ pct(rateOf(row, '直答')) }}</b></div>
+              <div class="topo-delta">{{ pp(rateOf(row, 'RAG'), rateOf(row, '直答')) }}</div>
+            </div>
+            <div v-if="!topoRows.length" class="muted">本轮没有分类数据</div>
+          </div>
+        </section>
+
+        <!-- 第三部分：检索与可信度 -->
+        <section class="card">
+          <div class="sec-head">
+            <div><h3>检索与可信度</h3><span class="sec-sub">检索指标仅针对 RAG；直答不检索，记为“不适用”</span></div>
+          </div>
+          <div class="retrieval-grid">
+            <div v-for="m in retrievalMetrics" :key="m.key" class="retrieval-card">
+              <div class="retr-top"><span class="retr-label">{{ m.label }}</span><b class="retr-val">{{ metricVal(m) }}</b></div>
+              <div class="retr-desc">{{ m.desc }}</div>
+              <div class="retr-direct">直答：不适用</div>
+            </div>
+          </div>
+          <p class="note">引用有效率基于检索片段编号范围校验；RAG 平均引用 {{ overall['RAG 平均引用'] ?? 0 }} 个/条。</p>
+        </section>
+
+        <!-- 第四部分：逐题详情 -->
+        <section class="card">
+          <div class="sec-head">
+            <div><h3>逐题详情</h3><span class="sec-sub">点击题目展开完整回答、要点命中、依赖判定、人工评审与实际验证状态</span></div>
+          </div>
+          <div class="table">
+            <div class="tr th">
+              <div class="c-id">#</div>
+              <div class="c-code">编号</div>
+              <div class="c-q">题目</div>
+              <div class="c-score">RAG</div>
+              <div class="c-score">直答</div>
+              <div class="c-verdict">结果</div>
+              <div class="c-toggle">详情</div>
+            </div>
+            <template v-for="it in state.items" :key="keyOf(it)">
+              <div class="tr clickable" :class="{ open: expanded[keyOf(it)] }" @click="toggle(it)">
+                <div class="c-id">{{ it.index }}</div>
+                <div class="c-code">{{ it.question_meta?.topology_id || it.class || '-' }}</div>
+                <div class="c-q" :title="it.question">{{ shortQ(it.question) }}</div>
+                <div class="c-score"><span class="badge" :class="it.rag_all ? 'ok' : (it.rag_cov > 0 ? 'partial' : 'miss')">{{ pct(it.rag_cov) }}</span></div>
+                <div class="c-score"><span class="badge" :class="it.direct_all ? 'ok' : (it.direct_cov > 0 ? 'partial' : 'miss')">{{ pct(it.direct_cov) }}</span></div>
+                <div class="c-verdict"><span class="verdict" :class="verdict(it).cls">{{ verdict(it).text }}</span></div>
+                <div class="c-toggle">{{ expanded[keyOf(it)] ? '收起' : '展开' }}</div>
+              </div>
+              <div v-if="expanded[keyOf(it)]" class="detail">
+                <div class="detail-block">
+                  <h4>题目条件</h4>
+                  <p class="q-full">{{ it.question }}</p>
+                  <div v-if="it.question_meta?.constraints?.length" class="constraint-line">
+                    <span class="mini-label">约束</span>
+                    <span v-for="(c, ci) in it.question_meta.constraints" :key="ci" class="chip">{{ c }}</span>
+                  </div>
+                </div>
+
+                <div class="answer-grid">
+                  <div class="answer-pane">
+                    <div class="pane-head"><span>RAG 回答</span><span class="pane-meta">要点 {{ it.rag_hit }}/{{ it.points }} · 全中 {{ it.rag_all ? '是' : '否' }}</span></div>
+                    <pre>{{ it.rag_answer || '（后端未返回回答文本）' }}</pre>
+                  </div>
+                  <div class="answer-pane">
+                    <div class="pane-head"><span>直答（不联网）</span><span class="pane-meta">要点 {{ it.direct_hit }}/{{ it.points }} · 全中 {{ it.direct_all ? '是' : '否' }}</span></div>
+                    <pre>{{ it.direct_answer || '（后端未返回回答文本）' }}</pre>
+                  </div>
+                </div>
+
+                <div class="detail-two">
+                  <div class="detail-block">
+                    <h4>命中与遗漏要点</h4>
+                    <div class="point-group">
+                      <div class="point-title">RAG 命中</div>
+                      <div class="chips"><span v-for="h in hitList(it, 'rag')" :key="h" class="chip ok">{{ h }}</span><span v-if="!hitList(it, 'rag').length" class="muted">无</span></div>
+                      <div class="point-title">RAG 遗漏</div>
+                      <div class="chips"><span v-for="m in missList(it, 'rag')" :key="m" class="chip miss">{{ m }}</span><span v-if="!missList(it, 'rag').length" class="muted">无</span></div>
+                      <div class="point-title">直答命中</div>
+                      <div class="chips"><span v-for="h in hitList(it, 'direct')" :key="h" class="chip">{{ h }}</span><span v-if="!hitList(it, 'direct').length" class="muted">无</span></div>
+                      <div class="point-title">直答遗漏</div>
+                      <div class="chips"><span v-for="m in missList(it, 'direct')" :key="m" class="chip miss">{{ m }}</span><span v-if="!missList(it, 'direct').length" class="muted">无</span></div>
+                    </div>
+                  </div>
+
+                  <div v-if="isTopo" class="detail-block">
+                    <h4>必要依赖判定 <small>顺序错误会扣分，无法判断单独记录</small></h4>
+                    <div v-for="g in ['rag', 'direct']" :key="g" class="dep-group">
+                      <div class="dep-group-title">
+                        {{ g === 'rag' ? 'RAG' : '直答' }}
+                        <span class="muted">通过 {{ depSum(it, g).pass || 0 }} · 失败 {{ depSum(it, g).fail || 0 }} · 无法判断 {{ depSum(it, g).unknown || 0 }}</span>
+                      </div>
+                      <div v-if="!depsOf(it, g).length" class="muted">本题无命令顺序依赖</div>
+                      <div v-for="(d, di) in depsOf(it, g)" :key="di" class="dep-row">
+                        <span class="dep-status" :class="d.status">{{ depText(d.status) }}</span>
+                        <span class="dep-pair">{{ d.before }} <b>→</b> {{ d.after }}</span>
+                        <span class="muted">{{ d.required ? '必要' : '非必要' }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div v-if="isTopo" class="detail-block verify-block">
+                  <h4>人工评审与实际验证 <small>自动评分、人工评审、实验验证分开标注</small></h4>
+                  <div class="verify-grid">
+                    <div class="verify-item">
+                      <div class="verify-label">人工评审</div>
+                      <div class="verify-value"><span class="badge" :class="it.manual_review?.reviewed ? 'ok' : 'pending'">{{ manualText(it) }}</span></div>
+                      <div v-if="it.manual_review?.notes" class="verify-sub">{{ it.manual_review.notes }}</div>
+                    </div>
+                    <div class="verify-item">
+                      <div class="verify-label">参考方案验证</div>
+                      <div class="verify-value"><span class="badge" :class="vClass(it.reference_verification?.status)">{{ vText(it.reference_verification?.status) }}</span></div>
+                      <div v-if="verifyEvidence(it.reference_verification)" class="verify-sub">证据：{{ verifyEvidence(it.reference_verification) }}</div>
+                    </div>
+                    <div class="verify-item">
+                      <div class="verify-label">RAG 回答验证</div>
+                      <div class="verify-value"><span class="badge" :class="vClass(it.rag_verification?.status)">{{ vText(it.rag_verification?.status) }}</span></div>
+                      <div v-if="verifyEvidence(it.rag_verification)" class="verify-sub">证据：{{ verifyEvidence(it.rag_verification) }}</div>
+                    </div>
+                    <div class="verify-item">
+                      <div class="verify-label">直答回答验证</div>
+                      <div class="verify-value"><span class="badge" :class="vClass(it.direct_verification?.status)">{{ vText(it.direct_verification?.status) }}</span></div>
+                      <div v-if="verifyEvidence(it.direct_verification)" class="verify-sub">证据：{{ verifyEvidence(it.direct_verification) }}</div>
+                    </div>
+                  </div>
+                  <p class="verify-note">参考方案验证只证明参考答案在对应环境中有效，不能直接计入 RAG 或直答生成答案的成功数；回答级验证记“待验证”时不计入成功率。</p>
+                </div>
+              </div>
+            </template>
+          </div>
+        </section>
       </div>
     </div>
   </div>
@@ -182,7 +344,7 @@ function missTitle(it) {
 .panel-head h2{font-size:15px;font-weight:600}
 .sub{font-size:11.5px;color:var(--txt-3)}
 .spacer{flex:1}
-.page-body{flex:1;overflow-y:auto;padding:16px 24px 32px;width:100%;max-width:1080px;margin:0 auto}
+.page-body{flex:1;overflow-y:auto;padding:16px 24px 36px;width:100%;max-width:1180px;margin:0 auto}
 .controls{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
 .controls label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--txt-3)}
 .controls select{padding:5px 8px;border:1px solid var(--line-strong);border-radius:5px;background:var(--card);color:var(--txt);font-size:12.5px}
@@ -190,107 +352,130 @@ function missTitle(it) {
 .ghost{padding:7px 16px;border:1px solid var(--err);color:var(--err);border-radius:5px;font-size:12.5px}
 .progress{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:11.5px;color:var(--txt-3)}
 .bar{flex:1;height:6px;background:var(--bg-2);border-radius:99px;overflow:hidden}
-.bigbar{height:8px;margin-top:8px}
 .fill{height:100%;background:var(--accent);transition:width .2s}
-.ragfill{background:var(--accent)}
-.dirfill{background:var(--txt-3)}
 .notice{margin-top:10px;padding:7px 10px;border-radius:5px;font-size:12px}
 .notice.err{background:rgba(200,40,40,.12);color:var(--err)}
-.result{margin-top:16px}
-.compare{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:8px;
-  padding:16px 20px;background:var(--card-2)}
-.cmp-col{flex:1;min-width:0}
-.cmp-col.right{text-align:right}
-.cmp-title{font-size:12px;color:var(--txt-3);margin-bottom:2px}
-.big{font-size:32px;font-weight:700;line-height:1.15;color:var(--accent)}
-.big.dir{color:var(--txt-2)}
-.cmp-sub{font-size:12px;color:var(--txt-3);margin-top:2px}
-.mid{flex:0 0 150px;text-align:center;padding:0 10px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
-.delta{font-size:17px;font-weight:700;color:var(--txt)}
-.mid-sub{font-size:11.5px;color:var(--txt-3);margin-top:3px}
-.winbar{display:flex;height:8px;margin-top:10px;border-radius:99px;overflow:hidden;background:var(--bg-2)}
-.win-seg{height:100%}
-.win-rag{background:var(--accent)}
-.win-tie{background:var(--line-strong)}
-.win-dir{background:var(--txt-3)}
-.winlegend{display:flex;gap:16px;margin-top:6px;font-size:11px;color:var(--txt-3)}
-.winlegend .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
-.winlegend .dot.rag{background:var(--accent)}
-.winlegend .dot.tie{background:var(--line-strong)}
-.winlegend .dot.dir{background:var(--txt-3)}
-.proof{margin-top:14px;border:1px solid rgba(0,135,95,.35);border-radius:8px;padding:12px 16px;background:var(--card-2)}
-.proof-head{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--txt-2);margin-bottom:10px}
-.proof-tag{font-size:11px;font-weight:600;color:#fff;background:var(--accent);padding:2px 7px;border-radius:4px}
-.proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.proof-item{border-left:2px solid var(--accent);padding-left:10px;min-width:0}
-.proof-val{font-size:22px;font-weight:700;color:var(--accent);line-height:1.2}
-.proof-label{font-size:12px;font-weight:600;color:var(--txt);margin-top:2px}
-.proof-desc{font-size:11px;color:var(--txt-3);margin-top:3px;line-height:1.4}
-.pbar{height:5px;background:var(--bg-2);border-radius:99px;overflow:hidden;margin-top:6px}
-.pbar.direct{height:4px;margin-top:3px}
-.pfill{height:100%;background:var(--accent);transition:width .3s}
-.pbar.direct .pfill{background:var(--txt-3)}
-.note{margin:8px 0 12px;font-size:11px;color:var(--txt-3)}
+.result{margin-top:16px;display:flex;flex-direction:column;gap:14px}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px 18px;background:var(--card)}
+.sec-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.sec-head h3{font-size:14px;font-weight:650;color:var(--txt)}
+.sec-sub{font-size:11px;color:var(--txt-3);margin-left:8px}
+.legend{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--txt-2)}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.sw.rag{background:var(--accent)}
+.sw.dir{background:var(--txt-3)}
+.win-chip{font-size:12px;color:var(--txt)}
+.win-chip b{color:var(--accent);font-size:13px;margin-right:4px}
+.win-chip em{font-style:normal;color:var(--txt-3);margin-left:4px}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.metric{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--card-2);min-width:0}
+.metric-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+.metric-title{font-size:12.5px;font-weight:600;color:var(--txt)}
+.metric-hint{font-size:10.5px;color:var(--txt-3);flex:1}
+.delta{font-size:10.5px;font-weight:600;color:var(--accent);background:var(--accent-bg);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.bar-row{display:flex;align-items:center;gap:9px;margin-top:7px}
+.bar-row.small{margin-top:4px}
+.bar-label{width:30px;flex:0 0 30px;font-size:11px;color:var(--txt-2)}
+.bar-label.rag{color:var(--accent);font-weight:600}
+.track{flex:1;height:10px;background:var(--bg-2);border-radius:99px;overflow:hidden}
+.bar-row.small .track{height:7px}
+.fill{height:100%;border-radius:99px;transition:width .3s}
+.ragfill{background:var(--accent)}
+.dirfill{background:var(--txt-3)}
+.bar-num{width:108px;flex:0 0 108px;text-align:right;font-size:12.5px;font-weight:600}
+.bar-row.small .bar-num{width:62px;flex:0 0 62px;font-size:11.5px}
+.bar-num.rag{color:var(--accent)}
+.bar-num.dir{color:var(--txt-2)}
+.bar-num small{font-weight:400;font-size:10.5px;color:var(--txt-3);margin-left:4px}
+.stat-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.stat{min-width:0}
+.stat span{display:block;font-size:10.5px;color:var(--txt-3);line-height:1.35}
+.stat b{display:block;font-size:12.5px;color:var(--txt);margin-top:2px;white-space:nowrap}
+.note{margin:10px 0 0;font-size:11px;color:var(--txt-3)}
+.type-list{display:flex;flex-direction:column;gap:8px}
+.type-row{display:flex;align-items:center;gap:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.type-row:last-child{border-bottom:0}
+.type-name{width:138px;flex:0 0 138px;font-size:12px;font-weight:600;color:var(--txt)}
+.type-name small{display:block;font-weight:400;color:var(--txt-3);font-size:10.5px;margin-top:2px}
+.type-bars{flex:1;min-width:0}
+.type-delta{width:72px;flex:0 0 72px;text-align:right;font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap}
+.sub-head{margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.sub-head h4{font-size:12.5px;font-weight:600;color:var(--txt)}
+.topo-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.topo-card{border:1px solid var(--line);border-radius:6px;padding:8px 9px;background:var(--card-2)}
+.topo-id{font-size:12px;font-weight:650;color:var(--txt);margin-bottom:4px}
+.topo-line{display:flex;justify-content:space-between;font-size:10.5px;color:var(--txt-3);margin-top:2px}
+.topo-line b{font-size:11.5px;color:var(--txt);font-weight:600}
+.topo-delta{font-size:10.5px;color:var(--accent);font-weight:600;margin-top:4px}
+.retrieval-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.retrieval-card{border:1px solid var(--line);border-radius:6px;padding:10px 11px;background:var(--card-2);min-width:0}
+.retr-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.retr-label{font-size:11.5px;color:var(--txt-2);font-weight:600}
+.retr-val{font-size:18px;color:var(--accent);font-weight:700}
+.retr-desc{font-size:10.5px;color:var(--txt-3);line-height:1.45;margin-top:5px;min-height:30px}
+.retr-direct{font-size:10.5px;color:var(--txt-3);margin-top:6px;padding-top:5px;border-top:1px dashed var(--line)}
 .table{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
 .tr{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);font-size:12px}
 .tr:last-child{border-bottom:0}
 .th{background:var(--bg-2);color:var(--txt-3);font-size:11px}
-.c-id{width:28px;flex:0 0 28px;color:var(--txt-3)}
+.tr.clickable{cursor:pointer}
+.tr.clickable:hover{background:var(--card-2)}
+.tr.clickable.open{background:var(--card-2);border-bottom-color:transparent}
+.c-id{width:26px;flex:0 0 26px;color:var(--txt-3)}
+.c-code{width:44px;flex:0 0 44px;color:var(--txt-3);font-size:11px}
 .c-q{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .c-score{width:64px;flex:0 0 64px;text-align:center}
-.c-verdict{width:44px;flex:0 0 44px;text-align:center}
-.badge{font-size:11px;padding:2px 7px;border-radius:3px;display:inline-block;min-width:44px;text-align:center}
+.c-verdict{width:40px;flex:0 0 40px;text-align:center}
+.c-toggle{width:42px;flex:0 0 42px;text-align:right;font-size:11px;color:var(--accent)}
+.badge{font-size:11px;padding:2px 7px;border-radius:3px;display:inline-block;min-width:46px;text-align:center}
 .badge.ok{background:rgba(0,135,95,.12);color:var(--accent)}
 .badge.partial{background:var(--bg-2);color:var(--txt-2)}
 .badge.miss{background:rgba(200,40,40,.10);color:var(--err)}
+.badge.pending{background:var(--bg-2);color:var(--txt-3)}
 .verdict{font-size:11px;padding:1px 5px;border-radius:3px;border:1px solid var(--line)}
 .w-win{color:var(--accent);font-weight:600}
 .w-lose{color:var(--err);font-weight:600}
 .w-tie{color:var(--txt-3)}
-
-.compare-card{border:1px solid var(--line);border-radius:8px;padding:14px 18px;background:var(--card)}
-.compare-head{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--txt-2);margin-bottom:12px;flex-wrap:wrap}
-.legend{display:inline-flex;align-items:center;gap:6px}
-.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
-.sw.rag{background:var(--accent)}
-.sw.dir{background:var(--txt-3)}
-.win-chip{margin-left:auto;font-size:12px;color:var(--txt)}
-.win-chip b{color:var(--accent);font-size:14px;margin-right:4px}
-.win-chip em{font-style:normal;color:var(--txt-3);margin-left:4px}
-.metric-block + .metric-block{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-.metric-title{font-size:12px;font-weight:600;color:var(--txt);margin-bottom:6px}
-.metric-hint{font-weight:400;color:var(--txt-3);font-size:11px;margin-left:4px}
-.bar-row{display:flex;align-items:center;gap:10px;margin-top:5px}
-.bar-label{width:32px;flex:0 0 32px;font-size:11.5px;color:var(--txt-2)}
-.bar-label.rag{color:var(--accent);font-weight:600}
-.track{flex:1;height:10px;background:var(--bg-2);border-radius:99px;overflow:hidden}
-.fill{height:100%;border-radius:99px;transition:width .3s}
-.ragfill{background:var(--accent)}
-.dirfill{background:var(--txt-3)}
-.bar-num{width:92px;flex:0 0 92px;text-align:right;font-size:13px;font-weight:600}
-.bar-num.rag{color:var(--accent)}
-.bar-num.dir{color:var(--txt-2)}
-.bar-num small{font-weight:400;font-size:11px;color:var(--txt-3);margin-left:5px}
-.proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:center}
-
-.ring-row{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
-.ring-block{min-width:0}
-.ring-title{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:600;color:var(--txt);margin-bottom:12px}
-.delta{font-size:10.5px;font-weight:600;color:var(--accent);background:var(--accent-bg);padding:1px 6px;border-radius:4px;white-space:nowrap}
-.rings-pair{display:flex;justify-content:center;gap:44px;align-items:flex-start}
-.ring-unit{display:flex;flex-direction:column;align-items:center;gap:6px;width:128px}
-.ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;flex:0 0 92px}
-.ring-hole{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--card)}
-.proof .ring-hole{background:var(--card-2)}
-.ring-val{font-size:19px;font-weight:700;line-height:1}
-.ring-val.rag{color:var(--accent)}
-.ring-val.dir{color:var(--txt-2)}
-.ring-cap{font-size:11.5px;color:var(--txt-2);white-space:nowrap}
-.ring-cap span{color:var(--txt-3)}
-.proof-item{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;border-left:0;padding-left:0;min-width:0}
-.proof-item .ring{width:84px;height:84px;flex:0 0 84px}
-.proof-item .ring-hole{width:66px;height:66px}
-.proof-item .ring-val{font-size:17px}
-.ring-label{font-size:12px;font-weight:600;color:var(--txt);margin-top:8px}
-.ring-sub{font-size:10.5px;color:var(--txt-3);margin-top:2px;min-height:15px;white-space:nowrap}
+.detail{padding:12px 14px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.detail h4{font-size:12px;font-weight:650;color:var(--txt);margin-bottom:7px}
+.detail h4 small{font-weight:400;color:var(--txt-3);font-size:10.5px;margin-left:6px}
+.detail-block{margin-bottom:12px}
+.detail-block:last-child{margin-bottom:0}
+.q-full{margin:0;font-size:11.5px;color:var(--txt-2);line-height:1.65;white-space:pre-wrap}
+.constraint-line{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px}
+.mini-label{font-size:10.5px;color:var(--txt-3);margin-right:2px}
+.chip{display:inline-block;font-size:10.5px;line-height:1.4;padding:2px 7px;border-radius:4px;background:var(--bg-2);color:var(--txt-2)}
+.chip.ok{background:rgba(0,135,95,.10);color:var(--accent)}
+.chip.miss{background:rgba(200,40,40,.10);color:var(--err)}
+.answer-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.answer-pane{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card);min-width:0}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;background:var(--bg-2);font-size:11.5px;font-weight:600;color:var(--txt)}
+.pane-meta{font-weight:400;font-size:10.5px;color:var(--txt-3);white-space:nowrap}
+.answer-pane pre{margin:0;padding:9px;max-height:260px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;line-height:1.55;color:var(--txt-2);white-space:pre-wrap;word-break:break-word}
+.detail-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.point-group{display:flex;flex-direction:column;gap:4px}
+.point-title{font-size:10.5px;color:var(--txt-3);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.muted{font-size:10.5px;color:var(--txt-3)}
+.dep-group{margin-top:8px}
+.dep-group-title{font-size:11.5px;font-weight:600;color:var(--txt);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.dep-row{display:flex;align-items:flex-start;gap:7px;font-size:11px;color:var(--txt-2);padding:4px 0;border-bottom:1px dashed var(--line)}
+.dep-row:last-child{border-bottom:0}
+.dep-status{flex:0 0 58px;text-align:center;font-size:10px;padding:2px 4px;border-radius:3px;background:var(--bg-2);color:var(--txt-2)}
+.dep-status.pass{background:rgba(0,135,95,.12);color:var(--accent)}
+.dep-status.fail{background:rgba(200,40,40,.12);color:var(--err)}
+.dep-status.unknown{background:var(--bg-2);color:var(--txt-3)}
+.dep-pair{flex:1;min-width:0}
+.verify-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.verify-item{border:1px solid var(--line);border-radius:6px;padding:8px 9px;background:var(--card);min-width:0}
+.verify-label{font-size:10.5px;color:var(--txt-3);margin-bottom:5px}
+.verify-value .badge{min-width:0;font-size:10.5px;text-align:left}
+.verify-sub{font-size:10.5px;color:var(--txt-3);line-height:1.45;margin-top:5px;word-break:break-all}
+.verify-note{font-size:10.5px;color:var(--txt-3);margin:8px 0 0;line-height:1.5}
+@media (max-width:820px){
+  .metric-grid,.answer-grid,.detail-two{grid-template-columns:1fr}
+  .topo-grid{grid-template-columns:repeat(3,1fr)}
+  .retrieval-grid,.verify-grid{grid-template-columns:repeat(2,1fr)}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+}
 </style>

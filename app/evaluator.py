@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import csv
+import hashlib
 import json
 import random
 import re
@@ -82,6 +83,10 @@ def load_questions(cfg: Config, bank: str = "base") -> list[dict]:
                 "gold_file": f"{it.get('topology_id', '')}.md",
                 "deps": it.get("command_dependencies") or [],
                 "forbidden": it.get("forbidden") or [],
+                "initial_state": it.get("initial_state", ""),
+                "goal": it.get("goal", ""),
+                "constraints": it.get("constraints") or [],
+                "verification": it.get("verification", ""),
             })
         return rows
     path = cfg.resolve(QFILE)
@@ -152,6 +157,8 @@ def _summarize(items: list[dict], key: str | None = None) -> dict:
             "直答 要点命中": dir_hit,
             "RAG 覆盖率": round(rag_hit / points, 3) if points else 0.0,
             "直答 覆盖率": round(dir_hit / points, 3) if points else 0.0,
+            "RAG 必要约束满足率": round(sum(x.get("rag_necessary_constraint_rate", 0.0) for x in arr) / n, 3),
+            "直答 必要约束满足率": round(sum(x.get("direct_necessary_constraint_rate", 0.0) for x in arr) / n, 3),
             "RAG 胜": sum(1 for x in arr if x["win"] == 1),
             "平": sum(1 for x in arr if x["win"] == 0),
             "直答 胜": sum(1 for x in arr if x["win"] == -1),
@@ -173,6 +180,38 @@ def _summarize(items: list[dict], key: str | None = None) -> dict:
     return out
 
 
+def _answer_sha1(text: str) -> str:
+    return hashlib.sha1((text or "").encode("utf-8")).hexdigest()[:16]
+
+
+def _load_eval_records(cfg: Config):
+    """读取人工评审表与验证登记表（缺失时返回空映射，不影响评测运行）。"""
+    manual = {}
+    mp = cfg.resolve("data/eval/results/topology_manual_review.csv")
+    try:
+        if mp.exists():
+            with open(mp, encoding="utf-8-sig") as f:
+                for row in csv.DictReader(f):
+                    if row.get("id"):
+                        manual[row["id"]] = row
+    except Exception:
+        manual = {}
+    ref = {}
+    ans = {}
+    vp = cfg.resolve("data/eval/verification_records.json")
+    try:
+        if vp.exists():
+            data = json.loads(vp.read_text(encoding="utf-8"))
+            for rec in data.get("reference_solution", []):
+                if rec.get("item_id"):
+                    ref[rec["item_id"]] = rec
+            for rec in data.get("answer_verifications", []):
+                ans[(rec.get("item_id"), rec.get("group"), rec.get("answer_sha1"))] = rec
+    except Exception:
+        pass
+    return manual, ref, ans
+
+
 async def run_eval(cfg: Config, svc, count: int = 5, qtype: str = "all",
                    qclass: str = "all", seed: int | None = None,
                    sampling: str = "stratified", bank: str = "base"):
@@ -187,6 +226,7 @@ async def run_eval(cfg: Config, svc, count: int = 5, qtype: str = "all",
         return
     rnd = random.Random(seed) if seed is not None else random.Random()
     picked = _pick(rows, count, sampling, rnd)
+    manual_map, ref_map, answer_verif_map = _load_eval_records(cfg)
 
     yield {"type": "start", "total": len(picked), "available": len(rows),
            "sampling": sampling, "bank": bank}
@@ -270,6 +310,31 @@ async def run_eval(cfg: Config, svc, count: int = 5, qtype: str = "all",
         else:
             win = 0
 
+        req_dep_total = sum(1 for d in (r.get("deps") or []) if d.get("required", True))
+        a_nec = (len(a_hits) + a_dsum["pass"]) / (n_points + req_dep_total) if (n_points + req_dep_total) else 0.0
+        b_nec = (len(b_hits) + b_dsum["pass"]) / (n_points + req_dep_total) if (n_points + req_dep_total) else 0.0
+        is_topo = bank == "topology"
+        mr_row = manual_map.get(r.get("id", ""), {}) if is_topo else {}
+        manual_fields = [mr_row.get(k, "") for k in (
+            "manual_topology_0_100", "manual_parameter_0_100",
+            "manual_goal_0_100", "manual_evidence_0_100", "manual_goal_passed",
+        )]
+        manual_reviewed = any(str(x or "").strip() for x in manual_fields)
+        ref_rec = ref_map.get(r.get("id", "")) if is_topo else None
+        rag_rec = answer_verif_map.get((r.get("id", ""), "RAG", _answer_sha1(a_text))) if is_topo else None
+        direct_rec = answer_verif_map.get((r.get("id", ""), "direct", _answer_sha1(b_text))) if is_topo else None
+
+        def _vpack(rec):
+            if not rec:
+                return {"status": "pending", "platform": "", "evidence": "", "reviewer": "", "notes": ""}
+            return {
+                "status": rec.get("status", "pending"),
+                "platform": rec.get("platform", ""),
+                "evidence": rec.get("evidence", ""),
+                "reviewer": rec.get("reviewer", ""),
+                "notes": rec.get("notes", ""),
+            }
+
         item = {
             "id": r.get("id", ""), "type": r.get("type", ""), "class": r.get("class", ""),
             "question": question,
@@ -279,10 +344,35 @@ async def run_eval(cfg: Config, svc, count: int = 5, qtype: str = "all",
             "rag_cov": round(a_cov, 2), "rag_all": int(a_all),
             "direct_cov": round(b_cov, 2), "direct_all": int(b_all),
             "rag_hit": len(a_hits), "direct_hit": len(b_hits),
+            "rag_answer": a_text, "direct_answer": b_text,
+            "rag_hits": a_hits, "direct_hits": b_hits,
             "rag_missing": "；".join(a_miss), "direct_missing": "；".join(b_miss),
+            "rag_missing_list": a_miss, "direct_missing_list": b_miss,
             "rag_deps": a_deps, "direct_deps": b_deps,
             "rag_dep_summary": a_dsum, "direct_dep_summary": b_dsum,
+            "rag_necessary_constraint_rate": round(a_nec, 3),
+            "direct_necessary_constraint_rate": round(b_nec, 3),
             "rag_forbidden_hit": int(a_forbidden), "direct_forbidden_hit": int(b_forbidden),
+            "question_meta": {
+                "topology_id": r.get("class", "") if is_topo else "",
+                "initial_state": r.get("initial_state", ""),
+                "goal": r.get("goal", ""),
+                "constraints": r.get("constraints") or [],
+                "verification_note": r.get("verification", ""),
+            } if is_topo else {},
+            "manual_review": {
+                "reviewed": manual_reviewed,
+                "topology_0_100": mr_row.get("manual_topology_0_100", ""),
+                "parameter_0_100": mr_row.get("manual_parameter_0_100", ""),
+                "goal_0_100": mr_row.get("manual_goal_0_100", ""),
+                "evidence_0_100": mr_row.get("manual_evidence_0_100", ""),
+                "goal_passed": mr_row.get("manual_goal_passed", ""),
+                "reviewer": mr_row.get("reviewer", ""),
+                "notes": mr_row.get("notes", ""),
+            } if is_topo else {},
+            "reference_verification": _vpack(ref_rec) if is_topo else {},
+            "rag_verification": _vpack(rag_rec) if is_topo else {},
+            "direct_verification": _vpack(direct_rec) if is_topo else {},
             "evidence_cov": round(evidence_cov, 3),
             "grounded_rate": round(grounded_rate, 3),
             "cites": cites, "cites_valid": valid_cites,
@@ -324,4 +414,21 @@ async def run_eval(cfg: Config, svc, count: int = 5, qtype: str = "all",
         "by_type": _summarize(items, "type"),
         "by_class": _summarize(items, "class"),
     }
+    if bank == "topology":
+        summary["by_topology"] = summary["by_class"]
+        n_items = len(items) or 1
+        manual_reviewed = sum(1 for x in items if (x.get("manual_review") or {}).get("reviewed"))
+        rag_ver = sum(1 for x in items if (x.get("rag_verification") or {}).get("status") in ("pass", "partial", "fail"))
+        dir_ver = sum(1 for x in items if (x.get("direct_verification") or {}).get("status") in ("pass", "partial", "fail"))
+        ref_ver = sum(1 for x in items if (x.get("reference_verification") or {}).get("status") in ("pass", "partial", "fail"))
+        summary["coverage"] = {
+            "人工评审已评题数": manual_reviewed,
+            "人工评审覆盖率": round(manual_reviewed / n_items, 3),
+            "RAG 回答已验证题数": rag_ver,
+            "RAG 回答验证覆盖率": round(rag_ver / n_items, 3),
+            "直答回答已验证题数": dir_ver,
+            "直答回答验证覆盖率": round(dir_ver / n_items, 3),
+            "参考方案已验证题数": ref_ver,
+            "参考方案验证覆盖率": round(ref_ver / n_items, 3),
+        }
     yield {"type": "summary", **summary}
