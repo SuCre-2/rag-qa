@@ -20,7 +20,7 @@ const topoRows = computed(() => {
   if (isTopo.value) return Object.entries(state.summary?.by_topology || state.summary?.by_class || {})
   return Object.entries(state.summary?.by_class || {})
 })
-const classTitle = computed(() => isTopo.value ? '按拓扑编号' : '按知识来源')
+const classTitle = computed(() => isTopo.value ? '按拓扑编号' : '按知识主题')
 
 const retrievalMetrics = computed(() => {
   const o = overall.value || {}
@@ -176,7 +176,7 @@ function verifyEvidence(v) { return v && v.evidence ? v.evidence : '' }
         <!-- 第二部分：分类表现 -->
         <section class="card">
           <div class="sec-head">
-            <div><h3>分类表现</h3><span class="sec-sub">按题型与{{ isTopo ? '拓扑编号' : '知识来源' }}观察 RAG / 直答自动要点全中率</span></div>
+            <div><h3>分类表现</h3><span class="sec-sub">按题型与{{ isTopo ? '拓扑编号' : '知识主题' }}观察 RAG / 直答自动要点全中率</span></div>
           </div>
           <div class="type-list">
             <div v-for="[name, row] in typeRows" :key="name" class="type-row">

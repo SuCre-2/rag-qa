@@ -51,6 +51,7 @@ python scripts\topology_eval.py
 - 本地 OCR 使用 Windows 内置 OCR（`app/winocr.py`），全语料图片都提取文字；
 - 拓扑/图示上下文图片再调用 DeepSeek 多模态接口理解节点、接口、连线与标注；
 - 结果按图片 sha1 缓存在 `data/vision_cache/`、`data/ocr_cache/`（不提交）；
+- 知识问答 60 题 `data/eval/questions_v2.csv` 已按 8 个知识主题重编（网络基础 8 / 以太网交换 10 / IP 子网 8 / 路由 10 / 应用服务 8 / 无线 5 / 性能故障 6 / 多厂商差异 5），题型为概念理解、原理解释、资料查证、知识比较。
 - 拓扑场景题库 `data/eval/topology_scenarios.json` 含 12 个拓扑 × 5 类场景共 60 题；评测输出三层结果：`three_layer_eval_report.json`（自动要点全中率/依赖三态、四维加权分、回答级实际结果验证覆盖率与 pending 计数）、`scenario_comprehensive_scores.csv`、`actual_result_verification.csv`；验证记录登记在 `data/eval/verification_records.json`，权重 20%/25%/40%/15% 为建议值，待指导教师确认。
 
 ## 说明

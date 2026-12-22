@@ -1,61 +1,61 @@
 ﻿id,type,class,question,gold_answer,must_have,gold_file
-c01,concept,独有,H3C S5560 上一个端口作为单向源端口，最多可以加入几个镜像组？,四个；作为双向源端口最多两个。,四个|4 个|4个,H3C-S5560-12-镜像配置.html
-c02,concept,独有,H3C S5560 配置反射端口后，端口的双工模式和速率还能改吗？,不能，双工、速率、MDI 属性只能取缺省值。,不能改|无法修改|只能取缺省|不能再修改,H3C-S5560-12-镜像配置.html
-c03,concept,版本,思科交换机上 VTP 共有几种模式？,4 种：server、client、transparent、off。,4|四,02_VLAN配置指南.pdf
-c04,concept,独有,H3C 远程镜像 VLAN 配好之后还能用作其他业务用途吗？,不能，该 VLAN 不能再作其他用途。,不能再作|不能复用|不可用于|不能用于其他|再作其他用途|用作其他用途,H3C-S5560-12-镜像配置.html
-c05,concept,独有,H3C S5560 上一个端口作为双向源端口，最多可以加入几个镜像组？,两个。,两个|2 个|2个,H3C-S5560-12-镜像配置.html
-c06,concept,独有,华为设备上 VAP 模板的业务 VLAN 缺省是哪个 VLAN？,VLAN 1。,VLAN 1|VLAN1,"S5700, S6700 V200R024C10 配置指南-WLAN-AC（随板AC）.pdf"
-c07,concept,独有,华为设备向 DNS 服务器发送查询请求的重传超时时间缺省是多少？,3 秒。,3 秒|3秒,"NetEngine AR600, AR6100, AR6200, AR6300 V300R023 配置指南-IP业务（命令行）.pdf"
-c08,concept,独有,H3C 设备上 AAA 服务器恢复激活状态前需要等待多久？,5 分钟。,5 分钟|5分钟,H3C-S5560-01-AAA配置.html
-c09,concept,独有,H3C IPv6 PIM 发送加入/剪枝报文的缺省时间间隔是多少？,60 秒。,60 秒|60秒,H3C-S5560-15-IPv6 PIM配置.html
-c10,concept,独有,华为设备 HTTPS 重定向黑名单中地址的缺省老化时间是多少？,259200 秒（72 小时）。,259200|72 小时|72小时,"S5700, S6700 V200R024C10 配置指南-用户接入与认证.pdf"
-c11,concept,独有,H3C MACsec 接口上重播保护窗口的缺省大小是多少？,0 个数据帧，表示不允许接收乱序或重复帧。,0 个数据帧|0个数据帧|零个数据帧,H3C-S5560-26-MACSec配置.html
-c12,concept,独有,H3C sFlow 从原始报文头部开始允许拷贝的最大字节数缺省是多少？,128 字节。,128,H3C-S5560-13-sFlow配置.html
-c13,concept,通用,OSPF 在 P2P/Broadcast 接口上的 Hello 间隔缺省是多少？,10 秒；NBMA/P2MP 为 30 秒。,10 秒|10秒,H3C-路由-04-OSPF配置.txt;03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf
-c14,concept,通用,STP 端口从阻塞到转发要经过哪些状态？,Blocking、Listening、Learning、Forwarding。,Blocking;Learning;Forwarding,01_Layer2配置指南_VLAN-Trunk-STP.pdf;H3C-S5560-07-生成树配置.html
-c15,concept,通用,DHCP Snooping 的信任端口和非信任端口有什么区别？,信任端口允许 DHCP 服务器报文，非信任端口丢弃服务器响应。,信任;丢弃,05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf;H3C-IP业务-03-DHCP配置.txt
-m01,command,独有,H3C 配置镜像源端口的命令是什么？,mirroring-group group-id mirroring-port interface-list { both | inbound | outbound },mirroring-port,H3C-S5560-12-镜像配置.html
-m02,command,独有,H3C 配置镜像目的端口的命令是什么？,mirroring-group group-id monitor-port,monitor-port,H3C-S5560-12-镜像配置.html
-m03,command,独有,H3C 配置反射端口的命令是什么？,mirroring-group group-id reflector-port interface-type interface-number,reflector-port,H3C-S5560-12-镜像配置.html
-m04,command,独有,H3C 创建本地镜像组的命令是什么？,mirroring-group group-id local,local,H3C-S5560-12-镜像配置.html
-m05,command,独有,思科清除已有 SPAN 会话配置的命令是什么？,no monitor session 编号,no monitor session,07b_端口镜像SPAN配置.pdf
-m06,command,独有,H3C 开启端口安全的命令是什么？,port-security enable,port-security enable,H3C-S5560-07-端口安全配置.html;H3C-安全-07-端口安全配置.txt
-m07,command,独有,H3C 限制接口最大 MAC 地址数的命令是什么？,port-security max-mac-count 数量,max-mac-count,H3C-安全-07-端口安全配置.txt;H3C-S5560-07-端口安全配置.html
-m08,command,独有,华为配置 VRRP 虚拟 IP 的命令是什么？,vrrp vrid 组号 virtual-ip 虚拟地址,virtual-ip,"S5700, S6700 V200R024C10 配置指南-以太网交换.pdf"
-m09,command,通用,思科把接口配置成 Trunk 的命令是什么？,switchport mode trunk,switchport mode trunk,02_VLAN配置指南.pdf
-m10,command,通用,思科静态路由的命令格式是什么？,ip route 目的网络 掩码 下一跳,ip route,03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf
-m11,command,通用,思科配置 NAT 重载的命令是什么？,ip nat inside source list 编号 interface 出接口 overload,overload,05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf
-m12,command,通用,华为把接口设为 Trunk 的命令是什么？,port link-type trunk 与 port trunk allow-pass vlan,link-type trunk,"S5700, S6700 V200R024C10 配置指南-以太网交换.pdf"
-m13,command,通用,思科查看 OSPF 邻居的命令是什么？,show ip ospf neighbor,ospf neighbor,03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf
-m14,command,通用,H3C 查看生成树状态的命令是什么？,display stp,display stp,H3C-S5560-07-生成树配置.html;H3C-交换-09-生成树配置.txt
-m15,command,通用,思科配置端口安全最大 MAC 数的命令是什么？,switchport port-security maximum 数量,port-security maximum,04_安全配置指南_ACL-端口安全-802.1X_1164页.pdf
-g01,config,独有,H3C 配置本地镜像组（源端口+目的端口）的完整步骤是什么？,system-view → mirroring-group 1 local → mirroring-group 1 mirroring-port … both → mirroring-group 1 monitor-port …,local;mirroring-port;monitor-port,H3C-S5560-12-镜像配置.html
-g02,config,独有,H3C 配置远程镜像时对源设备和目的设备的镜像 VLAN 有什么要求？,必须使用相同的远程镜像 VLAN，且该 VLAN 不再作他用。,相同的远程镜像 VLAN|同一个远程镜像 VLAN|同一 VLAN,H3C-S5560-12-镜像配置.html
-g03,config,独有,H3C 配置端口安全的步骤是什么？,port-security enable → port-security max-mac-count 数量 → 可选 port-mode,port-security;max-mac-count,H3C-S5560-07-端口安全配置.html;H3C-安全-07-端口安全配置.txt
-g04,config,独有,思科配置 SPAN 把端口流量镜像到监控口的步骤是什么？,monitor session 1 source interface … both → monitor session 1 destination interface …,monitor session;destination,07b_端口镜像SPAN配置.pdf
-g05,config,版本,思科如何把 VTP 模式关闭（off）？,vtp mode off（off 模式本地生效、不参与 VTP 通告）,off,02_VLAN配置指南.pdf
-g06,config,独有,华为如何修改 VAP 模板的业务 VLAN？,vap-profile 视图下 service-vlan vlan-id 指定,service-vlan,"S5700, S6700 V200R024C10 配置指南-WLAN-AC（随板AC）.pdf"
-g07,config,独有,H3C 配置 sFlow 采样时缺省拷贝多少字节？,128 字节（可用 header 参数调整）,128,H3C-S5560-13-sFlow配置.html
-g08,config,独有,H3C 配置 MACsec 时重播保护窗口缺省值是多少？,0 个数据帧,0 个数据帧|0个数据帧|零个数据帧,H3C-S5560-26-MACSec配置.html
-g09,config,通用,思科交换机上创建 VLAN 并把接口划入的步骤是什么？,vlan 10 → name → interface → switchport mode access → switchport access vlan 10,vlan;access vlan,02_VLAN配置指南.pdf
-g10,config,通用,思科配置 OSPF 单区域的步骤是什么？,router ospf 进程号 → network 网段 反掩码 area 0,router ospf;area 0,03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf
-g11,config,通用,如何配置 NAT 让内网访问互联网？,ACL 匹配内网 → ip nat inside source list … interface … overload → 内外接口 ip nat inside/outside,overload,05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf;H3C-IP业务-19-NAT配置.txt
-g12,config,通用,交换机上配置 DHCP 服务器的步骤是什么？,ip dhcp pool 名称 → network → default-router → dns-server,dhcp pool,05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf
-g13,config,通用,思科配置 SSH 远程登录的步骤是什么？,hostname → domain-name → crypto key generate rsa → username → line vty 下 transport input ssh,crypto key;transport input ssh,04_安全配置指南_ACL-端口安全-802.1X_1164页.pdf
-g14,config,通用,两台交换机之间配置 Trunk 的步骤是什么？,switchport trunk encapsulation dot1q → switchport mode trunk → allowed vlan,dot1q;mode trunk,01_Layer2配置指南_VLAN-Trunk-STP.pdf;02_VLAN配置指南.pdf
-g15,config,通用,如何配置 DHCP Snooping 防止私接 DHCP 服务器？,开启 dhcp snooping → 上联口 trust → VLAN 上启用,snooping;trust,05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf;H3C-IP业务-03-DHCP配置.txt
-x01,cross,独有,思科与 H3C 的端口镜像命令有什么区别？,思科 monitor session 源/目的；H3C mirroring-group local 加 mirroring-port/monitor-port,monitor session;mirroring-group,07b_端口镜像SPAN配置.pdf;H3C-S5560-12-镜像配置.html
-x02,cross,独有,思科与 H3C 的端口安全命令有什么区别？,思科 switchport port-security；H3C port-security enable + max-mac-count,port-security;max-mac-count,04_安全配置指南_ACL-端口安全-802.1X_1164页.pdf;H3C-S5560-07-端口安全配置.html
-x03,cross,独有,H3C 与华为在镜像命令上的差异是什么？,H3C 用 mirroring-group 本地/远程组；华为用 observe-port + port-mirroring,mirroring-group;observe-port,"H3C-S5560-12-镜像配置.html;S5700, S6700 V200R024C10 配置指南-设备管理.pdf"
-x04,cross,通用,思科与华为配置 Trunk 的命令有什么区别？,思科 switchport mode trunk；华为 port link-type trunk 并 allow-pass vlan,switchport mode trunk;link-type trunk,"02_VLAN配置指南.pdf;S5700, S6700 V200R024C10 配置指南-以太网交换.pdf"
-x05,cross,通用,思科与 H3C 创建 VLAN 的命令有什么区别？,思科全局 vlan 10；H3C 系统视图 vlan 10,vlan,02_VLAN配置指南.pdf;H3C-交换-04-VLAN配置.txt
-x06,cross,通用,思科与华为配置静态路由的写法有什么不同？,思科 ip route；华为 ip route-static,ip route;ip route-static,"03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf;S5700, S6700 V200R024C10 配置指南-IP单播路由.pdf"
-x07,cross,通用,思科与华为的 OSPF 宣告方式有什么区别？,思科 router ospf 下 network 网段 反掩码 area 0；华为在 area 视图内 network,network;area,"03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf;S5700, S6700 V200R024C10 配置指南-IP单播路由.pdf"
-x08,cross,通用,思科与 H3C 的 ACL 应用方式有何不同？,思科 ip access-group；H3C packet-filter,access-group;packet-filter,04_安全配置指南_ACL-端口安全-802.1X_1164页.pdf;H3C-S5560-01-ACL配置.html
-x09,cross,通用,思科与华为的 NAT 配置命令有什么区别？,思科 ip nat inside source … overload；华为 nat outbound 引用 ACL,ip nat;nat outbound,"05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf;NetEngine AR600, AR6100, AR6200, AR6300 V300R023 配置指南-IP业务（命令行）.pdf"
-x10,cross,通用,思科与华为查看路由表的命令分别是什么？,思科 show ip route；华为 display ip routing-table,show ip route;display ip routing-table,"03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf;S5700, S6700 V200R024C10 配置指南-IP单播路由.pdf"
-x11,cross,通用,思科与华为的接口命名有什么区别？,思科 GigabitEthernet1/0/1；华为 GigabitEthernet0/0/1,GigabitEthernet,"02_VLAN配置指南.pdf;S5700, S6700 V200R024C10 配置指南-设备管理.pdf"
-x12,cross,通用,思科与华为的 DHCP 服务器配置有什么差异？,思科 ip dhcp pool；华为 ip pool 并在接口 dhcp select global,ip pool;dhcp select,"05_IP寻址服务配置指南_NAT-DHCP-NTP.pdf;NetEngine AR600, AR6100, AR6200, AR6300 V300R023 配置指南-IP业务（命令行）.pdf"
-x13,cross,通用,思科与 H3C 的 STP 边缘端口配置有何不同？,思科 spanning-tree portfast；H3C stp edged-port,portfast;edged-port,01_Layer2配置指南_VLAN-Trunk-STP.pdf;H3C-S5560-07-生成树配置.html
-x14,cross,通用,思科与华为的链路聚合配置有什么区别？,思科 channel-group；华为 eth-trunk,channel-group;eth-trunk,"01_Layer2配置指南_VLAN-Trunk-STP.pdf;S5700, S6700 V200R024C10 配置指南-以太网交换.pdf"
-x15,cross,通用,思科与 H3C 的 VRRP 配置差异是什么？,思科 vrrp 组号 ip 虚拟地址；H3C vrrp vrid 组号 virtual-ip,vrrp;virtual-ip,"H3C-S5560-08-VRRP配置.html;S5700, S6700 V200R024C10 配置指南-以太网交换.pdf"
+k01,概念理解,网络基础与分层原理,OSI 参考模型自下而上依次分为哪七层？,物理层、数据链路层、网络层、传输层、会话层、表示层、应用层。,物理层;数据链路层;网络层;传输层;会话层;表示层;应用层,HCIA-参考网络模型.md
+k02,概念理解,网络基础与分层原理,TCP/IP 四层模型从下到上由哪四层组成？其中哪两层被视为核心？,由网络接口层（数据链路层）、网络层、传输层、应用层组成；核心是网络层和传输层。,应用层;传输层;网络层;网络接口层|数据链路层|链路层;核心是网络层和传输层|网络层与传输层|网络层、传输层|网络层和传输层,HCIA-参考网络模型.md
+k03,原理解释,网络基础与分层原理,为什么网络协议体系采用分层设计？请至少说明两点好处。,把复杂流程分解为功能相对单一的子过程，流程更清晰；每一层相互独立、模块化/标准化，减少复杂性、加速技术兼容并便于学习。,分解|复杂问题简单化|减少复杂性|降低复杂度;独立|模块化|标准化;兼容|易于学习|清晰,HCIA-参考网络模型.md
+k04,资料查证,网络基础与分层原理,OSI 参考模型由哪个组织发布，哪一年正式发布？,由国际标准化组织 ISO 收录在标准中，于 1984 年发布。,ISO|国际标准化组织|国际化标准组织;1984,HCIA-参考网络模型.md
+k05,概念理解,网络基础与分层原理,数据链路层位于哪两层之间？它的协议数据单元（PDU）叫什么？,数据链路层位于网络层和物理层之间，其 PDU 称为帧（Frame）。,网络层;物理层;帧|frame,HCIA-数据链路层与物理层.md
+k06,原理解释,网络基础与分层原理,发送端从高层到低层封装时，应用层数据、传输层段、网络层包、数据链路层帧和物理层比特流之间的封装顺序是什么？,应用层数据（Data）→ 传输层添加首部形成段（Segment）→ 网络层添加 IP 首部形成包（Packet）→ 数据链路层封装成帧（Frame）→ 物理层转换为比特流（Bitstream）。,数据|data;段|segment;包|分组|packet;帧|frame;比特流|bitstream,HCIA-参考网络模型.md;HCIA-网络层.md;HCIA-数据链路层与物理层.md
+k07,知识比较,网络基础与分层原理,交换机、路由器和防火墙在网络中分别主要工作在哪一层、承担什么职责？,交换机主要工作在数据链路层（二层），负责数据帧交换；路由器是网络层设备，负责路由选择与 IP 报文转发；防火墙用于不同安全级别网络之间的访问控制和安全防护。,交换机;数据链路层|二层;路由器;网络层|三层;防火墙;安全|访问控制,HCIA-数据通信网络基础.md
+k08,资料查证,网络基础与分层原理,1000BASE-T 使用 CAT-5e 双绞线时，最长有效传输距离是多少？,100 米。,100米|100 米|100m,HCIA-数据通信网络基础.md
+k09,概念理解,以太网与交换原理,以太网 CSMA/CD 的基本工作过程可以概括为哪四句话？,先听后发，边发边听，冲突停发，随机延迟后重发。,先听后发;边发边听;冲突停发;随机延迟|延迟后重发,HCIA-以太网交换技术.md
+k10,资料查证,以太网与交换原理,Ethernet II 以太帧中目的 MAC、源 MAC 和 Type 字段各占多少字节？Type 为 0x0800 和 0x0806 分别表示什么协议？,目的 MAC 和源 MAC 各 6 字节，Type 字段 2 字节；0x0800 表示 IPv4，0x0806 表示 ARP。,6字节|6 字节;2字节|2 字节;0x0800|0800;IPv4;0x0806|0806;ARP,HCIA-以太网交换技术.md
+k11,原理解释,以太网与交换原理,为什么交换机能够隔绝冲突域，却仍可能让广播报文到达所有接口？,交换机是二层设备，每个接口构成独立冲突域，可以隔绝冲突；但对广播帧（目的 MAC 为 FF-FF-FF-FF-FF-FF）会向除入接口外的所有接口泛洪转发，因此交换机所有接口仍处于同一广播域。,冲突域;隔离|隔绝;广播|广播帧;泛洪|所有接口|所有端口,HCIA-以太网交换技术.md
+k12,原理解释,以太网与交换原理,交换机收到一个目的 MAC 地址不在本机 MAC 地址表中的单播帧时，会如何处理？,交换机会向除接收接口以外的所有接口泛洪转发该单播帧，同时学习源 MAC 地址并写入 MAC 地址表。,泛洪|广播|所有接口|除接收接口|除入接口,HCIA-VLAN原理与配置.md;HCIA-以太网交换技术.md
+k13,概念理解,以太网与交换原理,VLAN 的主要作用是什么？同一 VLAN 与不同 VLAN 内的主机在二层通信上有什么区别？,VLAN 将一个物理交换网络在逻辑上划分为多个广播域，限制广播范围并提升安全性；同一 VLAN 内可以直接二层通信，不同 VLAN 之间不能直接二层通信，需要经三层设备转发。,广播域;划分|隔离|限制;同一VLAN|同一 VLAN;不同VLAN|不同 VLAN;三层|不能直接二层|不能直接进行二层,HCIA-VLAN原理与配置.md
+k14,资料查证,以太网与交换原理,IEEE 802.1Q VLAN 标签中 TPID 的常见取值是什么？VLAN ID 的有效取值范围是多少？,TPID 常见取值为 0x8100；VLAN ID 共 12 位，0 和 4095 保留，有效范围为 1～4094。,0x8100|8100;1～4094|1-4094|1~4094|1 到 4094|1至4094,HCIA-VLAN原理与配置.md
+k15,知识比较,以太网与交换原理,Access 端口和 Trunk 端口在收发 VLAN 数据帧时的核心区别是什么？,Access 端口通常只属于一个 VLAN，收到 Untagged 帧时打上 PVID 标签，发送时剥离标签；Trunk 端口可允许多个 VLAN 通过，收到 Untagged 帧打上 PVID 标签，发送时仅 PVID 对应 VLAN 剥离标签，其余允许 VLAN 带 Tag 发送。,access;trunk;标签|tag;untagged|剥离|不带标签|带标签,HCIA-VLAN原理与配置.md
+k16,原理解释,以太网与交换原理,主机 A 要访问同一网段主机 B，但 ARP 缓存中没有 B 的 MAC 地址时，ARP 请求和 ARP 应答分别如何发送？,主机 A 广播发送 ARP Request，目的 MAC 为全 1 广播地址；主机 B 收到后以单播方式返回 ARP Reply，主机 A 将映射写入 ARP 缓存。,广播;ARP Request|ARP请求|请求报文;单播;ARP Reply|ARP应答|应答报文,HCIA-数据链路层与物理层.md
+k17,概念理解,以太网与交换原理,VLAN 可以按哪些常见方式划分？基于接口划分时 PVID 有什么作用？,常见划分方式有基于接口、基于 MAC 地址、基于协议/IP 子网等；基于接口划分时接口配置 PVID，进入接口的 Untagged 帧会被打上该 PVID 对应的 VLAN 标签，缺省 PVID 为 1。,基于接口|接口划分;MAC;协议|子网;PVID;标签|打上,HCIA-VLAN原理与配置.md
+k18,原理解释,以太网与交换原理,STP 选举根桥时比较什么？为什么 STP 需要阻塞部分端口？,STP 通过交换 BPDU 比较根桥 ID，根桥 ID 最小的设备被选为根桥；阻塞冗余端口可以把有环的交换网络修剪为无环树型拓扑，避免广播风暴和帧的无限循环。,根桥|根桥ID|桥ID;最小;阻塞|无环|树型|环路|广播风暴,H3C-S5560-07-生成树配置.html
+k19,概念理解,IP 地址与子网知识,IPv4 和 IPv6 地址长度分别是多少位？IPv4 地址通常采用什么表示形式？,IPv4 地址为 32 位，IPv6 地址为 128 位；IPv4 通常采用点分十进制表示。,32位|32 位;128位|128 位;点分十进制,"HCIA-网络层.md;NetEngine AR600, AR6100, AR6200, AR6300 V300R023 配置指南-IP业务（命令行）.pdf"
+k20,资料查证,IP 地址与子网知识,RFC1918 规定的三段私有 IPv4 地址范围分别是什么？,10.0.0.0～10.255.255.255、172.16.0.0～172.31.255.255、192.168.0.0～192.168.255.255。,10.0.0.0;172.16.0.0;192.168.0.0,"NetEngine AR600, AR6100, AR6200, AR6300 V300R023 配置指南-IP业务（命令行）.pdf;rfc1918.txt"
+k21,资料查证,IP 地址与子网知识,将 192.168.1.0/24 平均划分为 4 个子网时，每个子网有多少个可用主机地址？子网掩码长度是多少？,每个子网块大小为 64，可用主机地址为 64-2=62 个，子网掩码长度为 /26（255.255.255.192）。,62;26|/26,HCIA-IP协议.md
+k22,原理解释,IP 地址与子网知识,子网掩码的作用是什么？如何由 IP 地址和子网掩码得到网络地址？,子网掩码用连续的 1 标识网络号和子网号、连续的 0 标识主机号；将 IP 地址与子网掩码按位进行与运算，结果就是网络地址。,网络号|网络地址|子网号;主机号|主机;连续1|连续 1|按位与|与运算,"NetEngine AR600, AR6100, AR6200, AR6300 V300R023 配置指南-IP业务（命令行）.pdf"
+k23,原理解释,IP 地址与子网知识,IPv4 报文首部中的 TTL 字段有什么作用？当 TTL 减为 0 时路由器如何处理？,TTL 用于限制数据报在网络中的寿命，防止数据报在环路中不断兜圈子；每经过一个路由器 TTL 减 1，TTL 为 0 时路由器丢弃该报文并返回 ICMP 时间超过报文。,兜圈|环路|跳数|寿命;减1|减 1|递减;丢弃;ICMP|时间超过|超时,CS-Notes-计算机网络 - 网络层.md
+k24,资料查证,IP 地址与子网知识,IPv4 首部的固定长度是多少字节？首部长度字段最大能表示多少字节？,IPv4 首部固定长度为 20 字节；首部长度字段为 4 位，最大可表示 60 字节。,20;60,HCIA-IP协议.md
+k25,资料查证,IP 地址与子网知识,ICMP 回送请求和回送应答的 Type 值分别是多少？ping 使用的是哪一种？,回送请求 Type=8，回送应答 Type=0；ping 使用回送请求和回送应答。,回送请求|echo request|请求报文;回送应答|回送回答|echo reply|应答报文|回答;8;0;ping,CS-Notes-计算机网络 - 网络层.md;HCIA-网络层.md
+k26,知识比较,IP 地址与子网知识,IPv6 中是否使用 ARP 进行地址解析？它改用哪种报文完成类似功能？,IPv6 不使用 ARP，改用邻居发现协议中的邻居请求 NS（Neighbor Solicitation）等报文完成地址解析和邻居发现。,不使用ARP|没有ARP|无ARP|不使用 ARP|不再使用ARP;NS|邻居请求|Neighbor Solicitation|邻居发现,"NetEngine AR600, AR6100, AR6200, AR6300 V300R023 配置指南-IP业务（命令行）.pdf"
+k27,原理解释,路由原理,路由表查找时如果出现多个匹配的路由前缀，应采用什么匹配原则？,应采用最长前缀匹配（最长匹配）原则，选择前缀最长的匹配路由。,最长前缀匹配|最长匹配,CS-Notes-计算机网络 - 网络层.md
+k28,概念理解,路由原理,默认路由的目的网段和掩码通常如何表示？它适合什么场景使用？,默认路由通常表示为 0.0.0.0/0（即目的地址和掩码全 0）；当路由表中没有更具体匹配项时使用，常用于末梢网络或出口路由器。,0.0.0.0/0|0.0.0.0 0.0.0.0|0.0.0.0;默认路由|缺省路由;末梢|出口|没有匹配|无匹配|其他|最后,H3C-路由-02-静态路由配置.txt;CS-Notes-计算机网络 - 网络层.md
+k29,知识比较,路由原理,静态路由与动态路由的主要区别和适用场景是什么？,静态路由由管理员手工配置，适合结构简单、变化少的网络，但不能自动适应拓扑变化；动态路由通过路由协议自动交换路由信息、自动适应拓扑变化，适合较复杂网络。,静态路由;手工|管理员;动态路由;自动|协议|交换路由,H3C-S5560-02-静态路由配置.html
+k30,原理解释,路由原理,OSPF 使用什么算法计算最短路径？它属于链路状态还是距离矢量协议？,OSPF 是链路状态路由协议，使用 Dijkstra 提出的最短路径优先算法 SPF 计算最短路径树。,Dijkstra|迪杰斯特拉|SPF;链路状态|Link-State,CS-Notes-计算机网络 - 网络层.md
+k31,资料查证,路由原理,OSPF 在 Broadcast/P2P 接口上的 Hello 间隔和邻居失效时间缺省分别是多少？,Hello 间隔缺省为 10 秒，Dead（邻居失效）间隔缺省为 40 秒。,10秒|10 秒;40秒|40 秒,03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf;H3C-路由-10-OSPFv3配置.txt
+k32,原理解释,路由原理,OSPF 广播网络中 DR/BDR 的选举规则是什么？是否只有优先级大于 0 的路由器才有资格？,DR/BDR 由同一网段路由器根据优先级和 Router ID 通过 Hello 报文选举；只有优先级大于 0 的路由器才有选举资格，优先级高者胜出，优先级相同则 Router ID 大者胜出。,DR|指定路由器;BDR|备份指定路由器;优先级;Router ID|Router-ID|router-id;大于0|大于 0|大于零,H3C-S5560-04-OSPF配置.html
+k33,资料查证,路由原理,OSPF 中 Router-LSA（Type-1）和 Network-LSA（Type-2）分别由谁生成？,Router-LSA（Type-1）由每个路由器生成，描述本路由器的链路状态和开销；Network-LSA（Type-2）由广播网或 NBMA 网络的 DR（指定路由器）生成。,Router LSA|Type-1|Type 1;每个路由器|每台路由器;Network LSA|Type-2|Type 2;DR|指定路由器,H3C-S5560-04-OSPF配置.html;H3C-S5560-10-OSPFv3配置.html
+k34,资料查证,路由原理,RIP 使用什么传输层协议和端口交换路由信息？它的度量值是什么、最大有效跳数是多少？,RIP 使用 UDP 520 端口交换路由信息，以跳数作为度量值，最大有效跳数为 15，16 表示不可达。,UDP;520;跳数;15|0～15|0-15,H3C-S5560-03-RIP配置.html
+k35,资料查证,路由原理,BGP 邻居建立使用哪个传输层协议和端口？EBGP 非直连邻居通常还需要什么配置？,BGP 使用 TCP 179 端口建立邻居会话；非直连 EBGP 邻居通常需要配置 peer ebgp-max-hop 允许最大跳数。,TCP;179;ebgp-max-hop|最大跳数|多跳,03_IP路由配置指南_OSPF-BGP-EIGRP_470页.pdf;H3C-S5560-06-BGP配置.html
+k36,资料查证,路由原理,VRRP 备份组中路由器的缺省优先级是多少？优先级数值越大还是越小越优先成为 Master？,VRRP 备份组中路由器缺省优先级为 100，数值越大越优先成为 Master。,100;越大|数值越大|优先级高|优先级值大,H3C-可靠性-09-VRRP配置.txt
+k37,原理解释,网络服务与应用协议,DHCP 客户端从服务器获取 IP 地址通常经历哪四个报文交互？,通常经历 Discover（发现）、Offer（提供）、Request（请求）、Ack（确认）四个报文交互。,Discover|DISCOVER;Offer|OFFER;Request|REQUEST;Ack|ACK,"S5700, S6700 V200R024C10 配置指南-WLAN-AC（随板AC）.pdf;CS-Notes-计算机网络 - 应用层.md"
+k38,资料查证,网络服务与应用协议,DHCP 租约更新时 T1、T2 分别是租期时间的多少？,T1 一般为租期时间的 50%，T2 一般为租期时间的 87.5%。,50%;87.5%|87.5,"NetEngine AR600, AR6100, AR6200, AR6300 V300R023 配置指南-IP业务（命令行）.pdf"
+k39,原理解释,网络服务与应用协议,主机向本地 DNS 服务器查询，以及本地 DNS 服务器向根、顶级域和权威服务器查询，分别属于递归查询还是迭代查询？,主机到本地 DNS 服务器是递归查询，主机只等待最终结果；本地 DNS 服务器到根、顶级域和权威服务器通常是迭代查询，由本地 DNS 服务器一步步查询。,递归查询|递归;迭代查询|迭代,CS-Notes-计算机网络 - 应用层.md
+k40,资料查证,网络服务与应用协议,HTTP 状态码 200、301、404、500 分别表示什么含义？,200 表示请求成功；301 表示永久性重定向；404 表示服务器上未找到请求的资源；500 表示服务器内部错误。,200;301;404;500;成功|ok;永久|重定向|moved;未找到|not found|不存在;服务器内部错误|internal server error|服务器错误,CS-Notes-HTTP.md
+k41,知识比较,网络服务与应用协议,Basic NAT 与 NAPT 的主要区别是什么？NAPT 为什么能缓解 IPv4 地址短缺？,Basic NAT 只转换 IP 地址、不支持端口转换；NAPT（网络地址端口转换）同时转换地址和端口，允许多台内网主机共享一个公网 IP 访问外网，因此能有效缓解 IPv4 地址短缺。,Basic NAT|基本 NAT;端口|端口转换;多台内网|多个内网|共享一个|共享公网|共享同一|共享一个公网,"NetEngine AR600, AR6100, AR6200, AR6300 V300R023 配置指南-IP业务（命令行）.pdf"
+k42,概念理解,网络服务与应用协议,FTP 的控制连接和数据连接分别使用什么端口？主动模式下数据连接由哪一端发起、服务器使用哪个端口？,FTP 控制连接使用 TCP 21 端口，数据连接在主动模式下由服务器端主动发起，服务器使用 TCP 20 端口。,21;20;服务器|服务器端,CS-Notes-计算机网络 - 应用层.md
+k43,资料查证,网络服务与应用协议,DNS、HTTP、HTTPS、SSH、SMTP 的默认端口分别是多少？,DNS 53，HTTP 80，HTTPS 443，SSH 22，SMTP 25。,53|dns 53|dns:53;80|http 80|http:80;443|https 443|https:443;22|ssh 22|ssh:22;25|smtp 25|smtp:25,CS-Notes-计算机网络 - 应用层.md
+k44,资料查证,网络服务与应用协议,H3C S5560 中基本 ACL 和高级 ACL 的编号范围分别是多少？,基本 ACL 编号范围为 2000～2999，高级 ACL 编号范围为 3000～3999。,2000～2999|2000-2999|2000~2999|2000 到 2999|2000 至 2999;3000～3999|3000-3999|3000~3999|3000 到 3999|3000 至 3999,H3C-S5560-03-MAC地址认证配置.html;H3C-S5560-01-ACL配置.html
+k45,概念理解,无线网络基础,IEEE 802.11 是什么标准？802.11n、802.11ac、802.11ax 分别对应 Wi-Fi 几？,802.11 是 IEEE 制定的无线局域网（WLAN）通信标准；802.11n 对应 Wi-Fi 4，802.11ac 对应 Wi-Fi 5，802.11ax 对应 Wi-Fi 6。,无线局域网|WLAN;802.11n;Wi-Fi 4|WiFi 4;802.11ac;Wi-Fi 5|WiFi 5;802.11ax;Wi-Fi 6|WiFi 6,"S5700, S6700 V200R024C10 配置指南-WLAN-AC（随板AC）.pdf"
+k46,知识比较,无线网络基础,FIT AP 与 FAT AP 有什么区别？AC 在 FIT AP 架构中承担什么职责？,FIT AP（瘦接入点）只负责无线接入和可靠连接，增强功能统一在 AC 上集中配置；FAT AP（胖接入点）本身可独立完成配置与管理。AC 负责对 FIT AP 进行集中管理和控制，包括配置下发、射频管理等。,FIT AP|瘦接入点;FAT AP|胖接入点;AC|无线控制器;集中|统一|管理|控制,"S5700, S6700 V200R024C10 配置指南-WLAN-AC（随板AC）.pdf"
+k47,资料查证,无线网络基础,CAPWAP 控制隧道和数据隧道分别使用哪个 UDP 端口？,CAPWAP 控制隧道使用 UDP 5246 端口，数据隧道使用 UDP 5247 端口。,5246;5247,"S5700, S6700 V200R024C10 配置指南-WLAN-AC（随板AC）.pdf"
+k48,原理解释,无线网络基础,WLAN 隧道转发模式下，管理 VLAN 和业务 VLAN 能否配置为同一 VLAN？AP 与 AC 之间需要放通哪些 VLAN？,隧道转发模式下，管理 VLAN 和业务 VLAN 不能配置为同一 VLAN；AP 与 AC 之间只能放通管理 VLAN，不能放通业务 VLAN。,隧道转发|tunnel;不能配置为同一|不能为同一|不能是同一|不能相同|不可以配置为同一;管理VLAN|管理 VLAN;业务VLAN|业务 VLAN,"S5700, S6700 V200R024C10 配置指南-WLAN-AC（随板AC）.pdf"
+k49,资料查证,无线网络基础,在华为 WLAN 中，VAP 模板的业务 VLAN 缺省是哪个 VLAN？,缺省情况下，VAP 的业务 VLAN 为 VLAN 1。,VLAN 1|VLAN1,"S5700, S6700 V200R024C10 配置指南-WLAN-AC（随板AC）.pdf"
+k50,概念理解,网络性能与故障现象理解,影响网络服务质量（QoS）的常见因素有哪些？,常见因素包括传输带宽、传送时延、丢包率以及时延抖动等。,带宽;时延|延迟;丢包|丢包率;抖动,H3C-S5560-02-QoS配置.html
+k51,原理解释,网络性能与故障现象理解,Windows 的 tracert 如何利用 TTL 找出路径上的每一跳路由器？,tracert 发送 TTL 从 1 开始逐次递增的探测报文；每经过一个路由器 TTL 减 1，TTL 为 0 时路由器丢弃报文并向源端返回 ICMP 时间超过报文，从而逐跳发现路径上的路由器。,TTL|生存时间;递增|逐次|加1|加 1|从1开始|从 1 开始|1、2;时间超过|超时|ICMP,CS-Notes-计算机网络 - 网络层.md
+k52,资料查证,网络性能与故障现象理解,NQA 中 ICMP-echo 测试的用途是什么？NQA 客户端和目的端分别承担什么角色？,ICMP-echo 测试功能类似 ping，根据是否收到应答报文判断目的主机可达性；源端作为 NQA 客户端发起测试并统计结果，目的端接收并响应探测报文。,ICMP-echo|ICMP echo;可达|连通|ping;客户端|client;目的端|服务器|应答|响应,H3C-S5560-02-NQA配置.html
+k53,原理解释,网络性能与故障现象理解,二层交换网络形成环路时会出现什么典型问题？生成树协议如何解决？,环路会导致广播报文不断增生形成广播风暴，并可能造成帧无限循环；生成树协议通过选举根桥、阻塞冗余端口，把环路网络修剪成无环的树型拓扑。,环路;广播风暴|广播报文增生|广播报文不断增生|无限循环;阻塞|无环|树型|生成树|STP|MSTP,H3C-S5560-07-生成树配置.html
+k54,资料查证,网络性能与故障现象理解,IPv6 链路层要求的最小 MTU 是多少？PMTU 发现中中间路由器会返回什么 ICMPv6 报文？,IPv6 链路层要求最小 MTU 为 1280 字节；PMTU 发现中中间路由器会返回 Packet Too Big（报文过大）ICMPv6 差错报文。,1280;Packet Too Big|报文过大|数据包过大|ICMPv6,"NetEngine AR600, AR6100, AR6200, AR6300 V300R023 配置指南-IP业务（命令行）.pdf"
+k55,资料查证,网络性能与故障现象理解,OSPF 邻居无法建立时，应重点检查哪些方面？请至少列出四项。,应检查物理连接和下层协议是否正常、相邻路由器区域号是否相同、网段与掩码是否一致、Hello/Dead 等 OSPF 定时器是否一致、广播/NBMA 网络是否有优先级大于 0 的接口等。,物理连接|物理链路|下层协议;区域号|区域ID|区域 ID;网段|掩码;Hello|定时器|Dead|失效时间;优先级|Router ID,H3C-路由-04-OSPF配置.txt
+k56,知识比较,多厂商术语与知识差异,在 Trunk 端口上允许指定 VLAN 通过时，思科、华为、H3C 分别使用什么命令？,思科使用 switchport trunk allowed vlan，华为使用 port trunk allow-pass vlan，H3C 使用 port trunk permit vlan。,switchport trunk allowed vlan;port trunk allow-pass vlan;port trunk permit vlan,"02_VLAN配置指南.pdf;S5700, S6700 V200R024C10 配置指南-以太网交换.pdf;H3C-S5560-09-VLAN配置.html"
+k57,知识比较,多厂商术语与知识差异,思科编号标准 ACL 的编号范围，以及 H3C 基本 ACL、高级 ACL 的编号范围分别是什么？,思科编号标准 ACL 编号范围是 1～99 或 1300～1999；H3C 基本 ACL 编号范围是 2000～2999，高级 ACL 编号范围是 3000～3999。,1～99|1-99|1 到 99|1至99;1300～1999|1300-1999|1300~1999|1300 到 1999|1300 至 1999;2000～2999|2000-2999|2000~2999|2000 到 2999|2000 至 2999;3000～3999|3000-3999|3000~3999|3000 到 3999|3000 至 3999,04_安全配置指南_ACL-端口安全-802.1X_1164页.pdf;H3C-S5560-03-MAC地址认证配置.html
+k58,知识比较,多厂商术语与知识差异,思科、华为、H3C 在链路聚合中分别使用什么逻辑接口/技术名称？把成员端口加入聚合组的命令分别是什么？,思科使用 EtherChannel/Port-channel，接口下用 channel-group 1 mode active；华为使用 Eth-Trunk，接口下用 eth-trunk 1；H3C 使用 Bridge-Aggregation，接口下用 port link-aggregation group 1。,EtherChannel|Port-channel;channel-group;Eth-Trunk;Bridge-Aggregation;link-aggregation group|port link-aggregation group,"01_Layer2配置指南_VLAN-Trunk-STP.pdf;S5700, S6700 V200R024C10 配置指南-以太网交换.pdf;H3C-S5560-05-以太网链路聚合配置.html"
+k59,知识比较,多厂商术语与知识差异,思科、华为、H3C 将交换机端口配置为生成树边缘端口的命令分别是什么？,思科：spanning-tree portfast；华为：stp edged-port enable；H3C：stp edged-port。,spanning-tree portfast;stp edged-port enable;stp edged-port,"01_Layer2配置指南_VLAN-Trunk-STP.pdf;S5700, S6700 V200R024C10 配置指南-以太网交换.pdf;H3C-S5560-07-生成树配置.html"
+k60,知识比较,多厂商术语与知识差异,思科 Trunk 的 Native VLAN 与华为/H3C 的 PVID 在作用上有什么对应关系？各厂商对应的配置命令是什么？,二者都用于指定 Trunk 端口上 Untagged 帧所属或发送时不带标签的 VLAN；思科命令为 switchport trunk native vlan，华为和 H3C 命令为 port trunk pvid vlan。,Native VLAN;PVID;switchport trunk native vlan;port trunk pvid vlan;untagged|不带标签|不带tag|无标签,"02_VLAN配置指南.pdf;S5700, S6700 V200R024C10 配置指南-以太网交换.pdf;H3C-交换-04-VLAN配置.txt"
