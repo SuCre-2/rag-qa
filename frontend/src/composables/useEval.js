@@ -4,7 +4,7 @@ import { streamSSE } from '../api'
 
 const state = reactive({
   bank: 'base',
-  count: 15,
+  count: 60,
   running: false,
   done: 0,
   total: 0,

@@ -99,8 +99,6 @@ function verifyEvidence(v) { return v && v.evidence ? v.evidence : '' }
         </label>
         <label>题目数量
           <select v-model.number="state.count" :disabled="state.running">
-            <option :value="15">15 题</option>
-            <option :value="45">45 题</option>
             <option :value="60">60 题</option>
           </select>
         </label>
